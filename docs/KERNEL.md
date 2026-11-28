@@ -56,6 +56,6 @@ npm run build    # 发布前
 
 ## 部署（备忘）
 
-- 开源一键部署：根目录 `Dockerfile` + `docker-compose.yml`（PostgreSQL 16 + Standalone Next.js + Python 绘图环境 + `docker/entrypoint.sh` 启动自动 `prisma db push`）。
+- 开源一键部署：根目录 `Dockerfile` + `docker-compose.yml`（PostgreSQL 16 + Standalone Next.js + Python 绘图环境 + `docker/entrypoint.sh` 启动自动 `prisma db push`，支持 `SEED_DEMO=1` 自动运行 `scripts/seed-demo.mjs` 灌入 `examples/demo/` 示例数据）。
 - 仓库：`https://github.com/hyxhhh1013/GrainScript`
 - 生产 VPS 与 RAG 迁移步骤见 `DEPLOY.md`、`docs/rag-index-refactor.md`。

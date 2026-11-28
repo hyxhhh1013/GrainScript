@@ -103,7 +103,9 @@ DEEPSEEK_API_KEY=sk-your-key
 docker compose up -d --build
 ```
 
-> **提示**：如需容器内服务端 PDF 导出，可在 `.env` 中设置 `INSTALL_PLAYWRIGHT=true` 后重新构建镜像。
+> **提示**：
+> - 在 `.env` 中设置 `SEED_DEMO=1`（或本地运行 `npm run seed:demo`），即可一键导入示范研究项目、4 篇可检索示例文献与 [`examples/demo/sample-experiment.csv`](examples/demo/sample-experiment.csv)（示范账号：`demo@grainscript.dev` / `demo123456`）；
+> - 如需容器内服务端 PDF 导出，可在 `.env` 中设置 `INSTALL_PLAYWRIGHT=true` 后重新构建镜像。
 
 ### 3. 开始写作
 
@@ -190,9 +192,9 @@ npm run docs:api-index   # 自动刷新 docs/API_INDEX.md
 - [x] 本地混合 RAG（BM25 + 向量 RRF）与引用真实性硬门禁
 - [x] 通用 OpenAI-Compatible 模型接入（支持 OpenAI / OpenRouter / Ollama）
 - [x] 一键 Docker Compose 部署与站点品牌环境变量自定义
+- [x] 内置示例数据集与一键 `npm run seed:demo`（支持 `SEED_DEMO=1`）
 - [ ] 全界面英文国际化（`next-intl`）
 - [ ] 学科领域预设（材料 / 生物 / 计算机 / 化学 / 农学）
-- [ ] 内置 CC-BY 示例文献与一键 `seed:demo`
 - [ ] 社区期刊导出模板与科研绘图插件市场
 
 ---

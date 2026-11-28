@@ -1,0 +1,116 @@
+{
+  "category": "示例文献",
+  "papers": [
+    {
+      "name": "Tomczyk_2020_Biochar_Physicochemical_Properties.pdf",
+      "gbTag": "[J]",
+      "bib": {
+        "title": "Biochar physicochemical properties: pyrolysis temperature and feedstock kind effects",
+        "authors": ["Agnieszka Tomczyk", "Zofia Sokolowska", "Patrycja Boguta"],
+        "firstAuthor": "Tomczyk",
+        "year": 2020,
+        "journal": "Reviews in Environmental Science and Bio/Technology",
+        "volume": "19",
+        "pages": "191-215",
+        "doi": "10.1007/s11157-020-09523-3",
+        "abstract": "Pyrolysis temperature and feedstock composition jointly govern biochar yield, specific surface area, pH, ash content, and surface functional groups. Higher temperatures promote aromatization and micropore development while reducing yield and oxygen-containing functional groups."
+      },
+      "chunks": [
+        {
+          "section": "abstract",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "content": "Biochar physicochemical properties depend strongly on pyrolysis temperature and feedstock type. Increasing pyrolysis temperature from 300 to 700 °C generally decreases biochar mass yield due to thermal volatilization of cellulose, hemicellulose, and lignin, while substantially increasing specific surface area (BET), pH, ash fraction, and fixed carbon aromaticity."
+        },
+        {
+          "section": "results",
+          "pageStart": 8,
+          "pageEnd": 9,
+          "content": "热解温度是决定生物炭理化性质的首要工艺参数：随热解温度从 300 °C 升至 700 °C，生物炭产率显著下降，但比表面积（BET）、孔隙度、pH 值与灰分比例持续升高；低温（300–400 °C）生物炭保留更丰富的含氧官能团（-OH、-COOH），而高温（≥500 °C）生物炭呈现更强的芳香化结构与碱性矿物相。"
+        }
+      ]
+    },
+    {
+      "name": "Ahmad_2014_Biochar_Sorbent_Contaminant_Management.pdf",
+      "gbTag": "[J]",
+      "bib": {
+        "title": "Biochar as a sorbent for contaminant management in soil and water: A review",
+        "authors": ["Mahtab Ahmad", "Anushka Upamali Rajapaksha", "Jung Eun Lim", "Ming Zhang", "Nanthi Bolan", "Yong Sik Ok"],
+        "firstAuthor": "Ahmad",
+        "year": 2014,
+        "journal": "Chemosphere",
+        "volume": "99",
+        "pages": "19-33",
+        "doi": "10.1016/j.chemosphere.2013.10.071",
+        "abstract": "Biochar immobilizes heavy metals such as Cd and Pb in contaminated soils and aqueous systems through electrostatic attraction, ion exchange, surface complexation, and mineral precipitation."
+      },
+      "chunks": [
+        {
+          "section": "abstract",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "content": "Biochar acts as an effective sorbent for inorganic contaminants including cadmium (Cd) and lead (Pb) in water and soil. Key immobilization mechanisms include cation exchange with alkali minerals, surface complexation with oxygen-containing functional groups, precipitation with carbonates or phosphates, and electrostatic interactions driven by alkaline surface charge."
+        },
+        {
+          "section": "discussion",
+          "pageStart": 11,
+          "pageEnd": 12,
+          "content": "生物炭对镉（Cd）等重金属的吸附与钝化受比表面积、pH 与矿质灰分共同调控。在 500–700 °C 下制备的生物炭往往具有较高 pH 与比表面积，可通过碳酸盐/磷酸盐沉淀、阳离子交换及孔隙物理截留显著提升 Cd(II) 吸附容量；但在实际农田施用时仍需评估高碱性与盐分淋溶的潜在生态边界。"
+        }
+      ]
+    },
+    {
+      "name": "Weber_2018_Properties_of_Biochar.pdf",
+      "gbTag": "[J]",
+      "bib": {
+        "title": "Properties of biochar",
+        "authors": ["Kathrin Weber", "Peter Quicker"],
+        "firstAuthor": "Weber",
+        "year": 2018,
+        "journal": "Fuel",
+        "volume": "217",
+        "pages": "240-261",
+        "doi": "10.1016/j.fuel.2017.12.054",
+        "abstract": "Comprehensive synthesis of biochar structural evolution across pyrolysis regimes, demonstrating rapid micropore opening around 450–600 °C and progressive loss of aliphatic structures."
+      },
+      "chunks": [
+        {
+          "section": "results",
+          "pageStart": 6,
+          "pageEnd": 7,
+          "content": "Around 450–600 °C, volatile organic matter escapes from the char matrix, triggering a sharp transition in BET specific surface area and micropore volume. Simultaneously, H/C and O/C atomic ratios decline, indicating progressive dehydration, decarboxylation, and condensation into fused aromatic carbon rings."
+        },
+        {
+          "section": "methods",
+          "pageStart": 3,
+          "pageEnd": 4,
+          "content": "慢速热解工艺通常采用 5–10 °C/min 升温速率并在目标温度下恒温 1–2 h，以确保颗粒内外传热均匀。表征流程一般包括工业分析（产率、灰分）、元素分析（C/H/O/N）、N2 吸脱附等温线（BET 比表面积与孔径分布）以及 pH 测定（固液比 1:20）。"
+        }
+      ]
+    },
+    {
+      "name": "Lehmann_2011_Biochar_Effects_Soil_Biota.pdf",
+      "gbTag": "[J]",
+      "bib": {
+        "title": "Biochar effects on soil biota – A review",
+        "authors": ["Johannes Lehmann", "Matthias C. Rillig", "Janice Thies", "Caroline A. Masiello", "William C. Hockaday", "David Crowley"],
+        "firstAuthor": "Lehmann",
+        "year": 2011,
+        "journal": "Soil Biology and Biochemistry",
+        "volume": "43",
+        "issue": "9",
+        "pages": "1812-1836",
+        "doi": "10.1016/j.soilbio.2011.04.022",
+        "abstract": "Biochar pore architecture and surface chemistry alter soil microbial habitats, pH buffering, and nutrient retention, with outcomes strongly mediated by pyrolysis conditions and soil type."
+      },
+      "chunks": [
+        {
+          "section": "discussion",
+          "pageStart": 14,
+          "pageEnd": 15,
+          "content": "Porous biochar matrices can provide physical refugia for soil microorganisms while modifying soil pH and water holding capacity. However, optimal pyrolysis temperature represents a trade-off between surface area development and feedstock carbon recovery, meaning agronomic recommendations must remain bounded by specific soil pH and feedstock properties."
+        }
+      ]
+    }
+  ]
+}

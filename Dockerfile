@@ -68,8 +68,9 @@ COPY --from=builder /app/node_modules/.prisma ./node_modules/.prisma
 COPY --from=builder /app/node_modules/prisma ./node_modules/prisma
 COPY --from=builder /app/node_modules/@prisma ./node_modules/@prisma
 
-# Python figure scripts, XRD reference data & startup entrypoint
+# Python figure scripts, demo dataset, XRD reference data & startup entrypoint
 COPY --from=builder /app/scripts ./scripts
+COPY --from=builder /app/examples ./examples
 COPY --from=builder /app/data/xrd ./data/xrd
 COPY docker/entrypoint.sh /app/entrypoint.sh
 RUN chmod +x /app/entrypoint.sh && sed -i 's/\r$//' /app/entrypoint.sh

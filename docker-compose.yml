@@ -40,6 +40,7 @@ services:
       RAG_ARTICLES_DIR: /app/papers
       GRAINSCRIPT_DATA_ROOT: /app
       PYTHON_CMD: python3
+      SEED_DEMO: ${SEED_DEMO:-0}
     volumes:
       - ./papers:/app/papers
       - grainscript_data:/app/data

@@ -103,7 +103,9 @@ DEEPSEEK_API_KEY=sk-your-key
 docker compose up -d --build
 ```
 
-> **Tip**: Pass `INSTALL_PLAYWRIGHT=true` in `.env` if you also want server-side Chromium bundled inside the container for PDF export (`docker compose up -d --build`).
+> **Tip**:
+> - Set `SEED_DEMO=1` in `.env` (or run `npm run seed:demo` locally) to preload a sample research project, 4 indexed literature sources, and [`examples/demo/sample-experiment.csv`](examples/demo/sample-experiment.csv) — login with `demo@grainscript.dev` / `demo123456`.
+> - Set `INSTALL_PLAYWRIGHT=true` in `.env` if you also want server-side Chromium bundled inside the container for PDF export.
 
 ### 3. Start writing
 
@@ -202,9 +204,9 @@ prisma/                   # PostgreSQL schema
 - [x] Local hybrid RAG (BM25 + vector RRF) & citation grounding hard gate
 - [x] Generic OpenAI-compatible provider support (OpenAI / OpenRouter / Ollama)
 - [x] One-command Docker Compose deployment & configurable branding
+- [x] Built-in sample dataset & one-click `npm run seed:demo` (`SEED_DEMO=1`)
 - [ ] Full English UI internationalization (`next-intl`)
 - [ ] Discipline presets (Materials, Biology, CS, Chemistry, Agriculture)
-- [ ] Built-in open-access sample dataset & one-click `seed:demo`
 - [ ] Community journal export templates & chart plugin marketplace
 
 ---
