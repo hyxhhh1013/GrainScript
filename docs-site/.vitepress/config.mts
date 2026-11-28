@@ -8,6 +8,13 @@ export default defineConfig({
   cleanUrls: true,
   lastUpdated: true,
   ignoreDeadLinks: "localhostLinks",
+  vite: {
+    css: {
+      postcss: {
+        plugins: [],
+      },
+    },
+  },
   sitemap: {
     hostname: "https://hyxhhh1013.github.io/GrainScript/",
   },
