@@ -2,8 +2,9 @@ import fs from "fs";
 import path from "path";
 import { randomUUID } from "crypto";
 import type { ChartPatchOp, ProjectChartAsset } from "@/contracts/figure";
-import { parseProjectCharts, serializeProjectCharts } from "@/contracts/figure";
+import { parseProjectCharts } from "@/contracts/figure";
 import prisma from "@/lib/prisma";
+import { toPrismaJsonInput } from "@/lib/prisma-json";
 import { getChartsDir } from "@/lib/charts-dir";
 
 /** 删除图表对应的磁盘文件（png/svg/pdf），失败静默 */
@@ -63,7 +64,7 @@ export async function applyChartPatchOps(
   ops: ChartPatchOp[],
 ): Promise<ProjectChartAsset[]> {
   return prisma.$transaction(async (tx) => {
-    const rows = await tx.$queryRaw<Array<{ charts: string | null }>>`
+    const rows = await tx.$queryRaw<Array<{ charts: unknown }>>`
       SELECT charts FROM "Project" WHERE id = ${projectId} FOR UPDATE
     `;
     if (!rows[0]) {
@@ -77,7 +78,7 @@ export async function applyChartPatchOps(
 
     await tx.project.update({
       where: { id: projectId },
-      data: { charts: serializeProjectCharts(next) },
+      data: { charts: toPrismaJsonInput(next) },
     });
 
     // 删除图表资产时同步清理磁盘文件，避免孤儿图堆积

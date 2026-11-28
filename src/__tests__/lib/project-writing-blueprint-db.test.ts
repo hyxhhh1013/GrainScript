@@ -2,8 +2,10 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 
 vi.mock("@/lib/prisma", () => ({
   default: {
-    $queryRaw: vi.fn(),
-    $executeRaw: vi.fn(),
+    project: {
+      findUnique: vi.fn(),
+      update: vi.fn(),
+    },
   },
 }));
 
@@ -18,19 +20,24 @@ describe("project-writing-blueprint-db", () => {
     vi.clearAllMocks();
   });
 
-  it("readWritingBlueprint returns column value", async () => {
-    vi.mocked(prisma.$queryRaw).mockResolvedValue([{ writingBlueprint: '{"version":1}' }]);
+  it("readWritingBlueprint returns serialized json string for JSONB object", async () => {
+    vi.mocked(prisma.project.findUnique).mockResolvedValue({
+      writingBlueprint: { version: 1 },
+    } as never);
     await expect(readWritingBlueprint("p1")).resolves.toBe('{"version":1}');
   });
 
   it("readWritingBlueprint returns null when missing", async () => {
-    vi.mocked(prisma.$queryRaw).mockResolvedValue([]);
+    vi.mocked(prisma.project.findUnique).mockResolvedValue(null);
     await expect(readWritingBlueprint("p1")).resolves.toBeNull();
   });
 
-  it("writeWritingBlueprint executes update", async () => {
-    vi.mocked(prisma.$executeRaw).mockResolvedValue(1);
-    await writeWritingBlueprint("p1", "blob");
-    expect(prisma.$executeRaw).toHaveBeenCalled();
+  it("writeWritingBlueprint updates column with parsed JSONB object", async () => {
+    vi.mocked(prisma.project.update).mockResolvedValue({} as never);
+    await writeWritingBlueprint("p1", '{"version":1}');
+    expect(prisma.project.update).toHaveBeenCalledWith({
+      where: { id: "p1" },
+      data: { writingBlueprint: { version: 1 } },
+    });
   });
 });

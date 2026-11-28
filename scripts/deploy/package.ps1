@@ -1,4 +1,4 @@
-# GrainScript 本地打包脚本（Windows 备用，已弃用）
+﻿# GrainScript 本地打包脚本（Windows 备用，已弃用）
 # 唯一方案：bash scripts/deploy/package.sh（Git Bash / CI；内部用 tar-pipe 排除 node_modules，避免复制卡死）
 # 用法: powershell -File scripts/deploy/package.ps1（仅当无法用 bash 时）
 # 产出: deploy.tar.gz (上传到服务器后执行 scripts/deploy/apply.sh)
@@ -80,7 +80,7 @@ Write-Host "deploy.tar.gz: $sizeMB MB" -ForegroundColor Green
 if ($sizeMB -gt 120) { throw "deploy.tar.gz is $sizeMB MB; .git was probably packed. Expected about 30 MB." }
 
 Write-Host "=== 4/4 上传 + 部署 ===" -ForegroundColor Cyan
-$server = "ubuntu@159.75.106.21"
+$server = if ($env:DEPLOY_SSH_HOST) { $env:DEPLOY_SSH_HOST } else { "ubuntu@your-server-ip" }
 $remotePath = "/home/ubuntu/deploy.tar.gz"
 $appDir = "/home/ubuntu/grainscript"
 
@@ -89,7 +89,7 @@ scp -o StrictHostKeyChecking=no deploy.tar.gz ${server}:${remotePath}
 if ($LASTEXITCODE -ne 0) { throw "SCP failed" }
 
 Write-Host "服务器部署..."
-$remoteCmd = "cd /home/ubuntu/grainscript && tar -xzf /home/ubuntu/deploy.tar.gz --exclude='.env' && npm install --production --legacy-peer-deps --ignore-scripts && npm install prisma@^5.22.0 --legacy-peer-deps --ignore-scripts && ./node_modules/.bin/prisma generate && ./node_modules/.bin/prisma db push --skip-generate --accept-data-loss && pm2 reload ecosystem.config.cjs --update-env && sleep 3 && curl -sf -o /dev/null http://127.0.0.1:3000 && echo DEPLOY_OK || echo DEPLOY_FAIL"
+$remoteCmd = "cd /home/ubuntu/grainscript && tar -xzf /home/ubuntu/deploy.tar.gz --exclude='.env' && npm install --production --legacy-peer-deps --ignore-scripts && npm install prisma@^5.22.0 --legacy-peer-deps --ignore-scripts && ./node_modules/.bin/prisma generate && ([ ! -f prisma/pre-push-clean.sql ] || ./node_modules/.bin/prisma db execute --file prisma/pre-push-clean.sql --schema prisma/schema.prisma) && ./node_modules/.bin/prisma db push --skip-generate && pm2 reload ecosystem.config.cjs --update-env && sleep 3 && curl -sf -o /dev/null http://127.0.0.1:3000 && echo DEPLOY_OK || echo DEPLOY_FAIL"
 ssh -o StrictHostKeyChecking=no $server $remoteCmd
 
 Write-Host "`n=== 完成 ===" -ForegroundColor Green

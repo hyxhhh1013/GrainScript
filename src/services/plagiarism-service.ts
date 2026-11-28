@@ -36,7 +36,7 @@ export interface PlagiarismConfig {
   selfDuplication: boolean;
   /** 跨项目检测：与数据库中其他项目比对 */
   crossProject: boolean;
-  /** 知识库检测：与 KnowledgeChunk 比对 */
+  /** 知识库检测：与本地 RAG 索引（data/index_*.json）比对 */
   knowledgeBase: boolean;
   /** 联网搜索：Semantic Scholar + OpenAlex */
   webSearch: boolean;
@@ -596,6 +596,7 @@ export async function runPlagiarismCheck(
   const check = await prisma.plagiarismCheck.create({
     data: {
       projectId: input.projectId ?? null,
+      userId: input.userId ?? null,
       title: input.title,
       content: document.canonical,
       status: "processing",

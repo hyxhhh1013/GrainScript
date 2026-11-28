@@ -41,7 +41,7 @@ export async function GET(req: NextRequest) {
 
     const checks = await prisma.plagiarismCheck.findMany({
       where: {
-        project: { userId },
+        OR: [{ userId }, { project: { userId } }],
         ...(projectId ? { projectId } : {}),
       },
       orderBy: { createdAt: "desc" },

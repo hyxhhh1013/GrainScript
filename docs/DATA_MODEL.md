@@ -6,13 +6,28 @@
 
 ```text
 User 1──* Project 1──* Section
-                    ├──* Reference
-                    ├──* AnalysisResult
-                    ├──* PlagiarismCheck
-                    └──* ReferenceSource
+      │           ├──* Reference
+      │           ├──* AnalysisResult
+      │           ├──* PlagiarismCheck 1──* PlagiarismMatch / RewriteSuggestion
+      │           ├──* ReviewCheck     1──* ReviewIssue
+      │           ├──* ReferenceSource
+      │           ├──* AgentSession (onDelete: SetNull) 1──* AgentFeedback / AgentAttachment (SetNull)
+      │           └──* AgentAttachment (onDelete: Cascade)
+      ├──* Direction          (@@unique([userId, slug]))
+      ├──* PlagiarismCheck    (可选归属 userId, onDelete: SetNull)
+      ├──* ReviewCheck        (可选归属 userId, onDelete: SetNull)
+      ├──* AiUsageLog         (可选归属 userId, onDelete: SetNull)
+      ├──* AgentSession / AgentAttachment / AgentFeedback
 
-KnowledgeFile 1──* KnowledgeChunk
+KnowledgeFile（RAG 分块与向量存于磁盘 data/index_*.json + .emb，已下线空死表 KnowledgeChunk）
 ```
+
+> **类型与时间约定（2026-11-28 Schema 全量加固）**
+> - **时间类型**：全库 `DateTime` 统一使用 PostgreSQL `TIMESTAMPTZ(3)`；`Section` / `Reference` / `AnalysisResult` / `KnowledgeFile` 均具备 `createdAt` / `updatedAt` 审计列。
+> - **JSON 类型**：全库 16 个结构化 JSON 列（`Project` 7 列、`KnowledgeFile.bib/metrics`、`ReviewCheck.dimensions`、`Direction` 4 列、`AgentSession.snapshot`、`AiUsageLog.metadata`）统一使用原生 PostgreSQL **`JSONB`**，读写封装见 `src/lib/prisma-json.ts`（自动剔除 `\u0000`）。历史 raw SQL 绕过层（蓝图/护照/参考文献证据列）已全部回归标准 Prisma ORM。
+> - **强枚举与范围约束**：19 个核心状态/分类列统一使用 PostgreSQL 原生 `ENUM`（`UserRole`、`ProjectMode`、`ProjectLanguage`、`CitationStyle`、`KnowledgeDocumentType`、`RiskLevel`、`PlagiarismStatus`、`PlagiarismAiStatus`、`PlagiarismMatchType`、`RewriteStrategy`、`RewriteStatus`、`ReviewStatus`、`ReviewGrade`、`ReviewDimension`、`ReviewIssueStatus`、`DirectionStatus`、`AgentSessionStatus`、`AgentFeedbackRating`、`AttachmentStatus`）；相似度 `[0, 1]` 与审查总分 `[0, 100]` 建有数据库 `CHECK` 约束。
+> - **非空与默认值**：`Project` 文本与枚举列均为非空 `NOT NULL @default(...)`，去除硬编码机构名默认值。
+> - **存量升级**：部署脚本在 `prisma db push` 前自动执行幂等预清洗与无损转换脚本 `prisma/pre-push-clean.sql`（不依赖 `--accept-data-loss`）。
 
 ## 写作项目（Project）
 
@@ -29,7 +44,6 @@ KnowledgeFile 1──* KnowledgeChunk
 | `writingBlueprint` | JSON `WritingBlueprint`（`src/contracts/writing-blueprint.ts`），扩写前唯一计划：叙事、配图、各节要点 + **主张/证据/推理**（`sectionGuides.claim` 等） |
 | `argumentBlueprint` | JSON `ArgumentBlueprint`（遗留）。**主路径已弃用**：论证并入 `writingBlueprint`；列可仍存在供旧数据只读 |
 | `paperPassport` | JSON `PaperPassport`（`src/contracts/paper-passport.ts`）：8 阶段 + `config` / `literature` / `draftProgress` / `abstractSnapshot` / `reviewRound` 快照。`config` 可含可选 `template`、`chartPreset`（`nature` \| `agr_journal` \| `print_bw`） |
-| `qualitySession` | JSON 质量中心会话快照（查重配置、审查展开状态、降重采纳记录），刷新/切项目恢复 |
 
 ## Agent 会话（AgentSession · W2-CHECKPOINT）
 
@@ -60,8 +74,8 @@ KnowledgeFile 1──* KnowledgeChunk
 | 字段 | 说明 |
 |------|------|
 | `userId` | String FK → User，onDelete: Cascade |
-| `sessionId` | 可选，会话级归属 |
-| `projectId` | 可选，`pin` 到项目后填写 |
+| `sessionId` | 可选，FK → AgentSession（onDelete: SetNull），会话级归属 |
+| `projectId` | 可选，FK → Project（onDelete: Cascade），`pin` 到项目后填写 |
 | `pinned` | 是否固定到项目（默认 `false`） |
 | `fileKey` | `data/attachments/{userId}/{id}/{safeName}` 相对路径（磁盘为唯一真相） |
 | `originalName` | 原始文件名（净化后存盘，`sanitizeAttachmentName` 去目录段/控制字符，截断 128） |
@@ -71,7 +85,7 @@ KnowledgeFile 1──* KnowledgeChunk
 | `extractedText` | `read_attachment` 返回内容；按 `MAX_ATTACHMENT_TEXT_CHARS`（500k）截断 |
 | `createdAt` / `updatedAt` | 时间戳 |
 
-索引：`(userId, sessionId)`、`(userId, projectId)`、`(status)`。
+索引：`(userId, sessionId)`、`(userId, projectId)`、`(projectId)`、`(sessionId)`、`(status)`。
 
 **存储与上限**
 
@@ -92,7 +106,7 @@ KnowledgeFile 1──* KnowledgeChunk
 | `tags` | 踩的原因：`not_followed` / `wrong_facts` / `stuck` / `poor_writing` / `too_slow`（`contracts/agent-feedback.ts`） |
 | `comment` | 可选一句话，≤500 字 |
 
-唯一：`(sessionId, userTurn, userId)`（改评价走 upsert，`rating=null` 删除）。索引：`(rating, createdAt)`。写入 `POST /api/agent/sessions/:id/feedback`；`history=1` 列表带回本人反馈。
+唯一：`(sessionId, userTurn, userId)`（改评价走 upsert，`rating=null` 删除）。索引：`(rating, createdAt)`、`(userId)`。写入 `POST /api/agent/sessions/:id/feedback`；`history=1` 列表带回本人反馈。
 
 ## 知识库（KnowledgeFile）
 
@@ -102,7 +116,7 @@ KnowledgeFile 1──* KnowledgeChunk
 | `documentType` | `paper` \| `patent` \| `other` |
 | `bib` | JSON 书目信息（含 `issn` / `eissn` / `doi` 等，见 `contracts/knowledge.ts`） |
 | `metrics` | JSON 期刊指标（ENG-PR-091：`impactFactor`、`jcrQuartile`、`citedByCount`、`oa2yrCitedness`、`hIndex` 等） |
-| `chunkCount` | RAG `index_*.json` 块数（非 Chunk 表行数） |
+| `chunkCount` | RAG `index_*.json` 块数 |
 
 **数据源真相**
 
@@ -135,16 +149,17 @@ KnowledgeFile 1──* KnowledgeChunk
 |------|------|
 | `SystemSetting` | Admin 加密 API Key 等 |
 
-## 索引（待 ENG-PR-053）
+## 索引策略（2026-11-28 梳理）
 
-队列计划为高频查询补 `@@index`；改 schema 时同步本节。
+- 已移除冗余索引：`Reference(projectId, order)`（与 `@@unique([projectId, order])` 重复）、`ReferenceSource(projectId)`（被 `@@unique([projectId, refIndex])` 前缀覆盖）。
+- 已补齐高频索引与外键索引：`Project(userId, lastUpdated)`、`PlagiarismCheck(projectId, createdAt)` / `(userId)` / `(createdAt)`、`ReviewCheck(projectId, createdAt)` / `(userId)`、`RewriteSuggestion(matchId)`、`AgentSession(status, updatedAt)` / `(projectId)`、`AgentFeedback(userId)`、`AgentAttachment(projectId)` / `(sessionId)`。
 
 ## 研究方向（Direction）
 
 | 字段 | 类型 | 说明 |
 |------|------|------|
 | `userId` | String FK → User | SEC-01：每用户私有（2026-07-06 迁移） |
-| `slug` | String @unique | URL 标识 |
-| `assets` / `analysis` / `roadmap` | Json? | 战略规划 JSONB；`assets` PATCH 走 `FOR UPDATE` 行锁（SEC-03） |
+| `slug` | String | URL 标识；唯一约束为 `@@unique([userId, slug])`（不同用户可复用同名 slug），另建 `@@index([slug])` |
+| `assets` / `literatureCorpus` / `analysis` / `roadmap` | Json? | 战略规划 JSONB；`assets` PATCH 走 `FOR UPDATE` 行锁（SEC-03） |
 
 迁移：`prisma/migrations/20260706100000_direction_owner/` — 存量方向挂到最早创建的 User。

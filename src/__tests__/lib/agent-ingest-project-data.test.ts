@@ -135,11 +135,11 @@ describe("ingest_project_data tool", () => {
     expect(r.success).toBe(true);
     expect(updateProject).toHaveBeenCalledTimes(1);
     const data = updateProject.mock.calls[0][0].data as {
-      dataSources: string;
-      dataClaims: string;
+      dataSources: DataSourceAnalysis[];
+      dataClaims: unknown[];
     };
     expect(Object.keys(data).sort()).toEqual(["dataClaims", "dataSources", "lastUpdated"]);
-    const sources = JSON.parse(data.dataSources) as DataSourceAnalysis[];
+    const sources = data.dataSources;
     expect(sources[0].fileName).toBe("yield.csv");
     expect(sources[0].rowCount).toBe(3);
     const payload = r.data as { persisted: boolean; claimCount: number; sourceId: string };
@@ -229,8 +229,8 @@ describe("ingest_project_data tool", () => {
     );
     expect(r.success).toBe(true);
     expect(updateProject).toHaveBeenCalledTimes(1);
-    const data = updateProject.mock.calls[0][0].data as { dataSources: string };
-    const sources = JSON.parse(data.dataSources) as DataSourceAnalysis[];
+    const data = updateProject.mock.calls[0][0].data as { dataSources: DataSourceAnalysis[] };
+    const sources = data.dataSources;
     expect(sources).toHaveLength(1);
     expect(sources[0]?.fileName).toContain("combo.csv ·");
     expect(sources[0]?.columns.some((c) => c.name === "yield")).toBe(true);
@@ -305,9 +305,10 @@ describe("ingest_project_data tool", () => {
     expect(r.success).toBe(true);
     expect(registerExistingFigure).toHaveBeenCalled();
     expect(updateProject).toHaveBeenCalled();
-    const data = updateProject.mock.calls.at(-1)?.[0].data as { dataClaims: string };
-    expect(data.dataClaims).toContain("10.2");
-    expect(data.dataClaims).toContain("CK");
+    const data = updateProject.mock.calls.at(-1)?.[0].data as { dataClaims: unknown };
+    const serialized = JSON.stringify(data.dataClaims);
+    expect(serialized).toContain("10.2");
+    expect(serialized).toContain("CK");
     expect(r.summary).toMatch(/1 条已核对数值/);
   });
 });

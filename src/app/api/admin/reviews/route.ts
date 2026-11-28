@@ -1,5 +1,5 @@
 import { NextRequest } from "next/server";
-import type { Prisma } from "@prisma/client";
+import { ReviewGrade, type Prisma } from "@prisma/client";
 import prisma from "@/lib/prisma";
 import { requireAdmin } from "@/lib/admin/admin-auth";
 import { paginated } from "@/lib/admin/admin-response";
@@ -14,7 +14,9 @@ export async function GET(req: NextRequest) {
 
   const where: Prisma.ReviewCheckWhereInput = {};
   if (params.projectId) where.projectId = params.projectId;
-  if (params.grade) where.overallGrade = params.grade;
+  if (params.grade && Object.values(ReviewGrade).includes(params.grade as ReviewGrade)) {
+    where.overallGrade = params.grade as ReviewGrade;
+  }
   if (params.q) where.title = { contains: params.q };
 
   const [checks, total] = await Promise.all([

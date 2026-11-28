@@ -5,7 +5,9 @@
  * 分析方向已有的已发表论文特征，用于校准 D4/D5/D7 评分的期望值
  */
 
+import { Prisma } from "@prisma/client";
 import prisma from "@/lib/prisma";
+import { parseMetricsJson } from "@/lib/journal-metrics";
 import type { DirectionAsset } from "@/contracts/direction";
 
 export interface CalibrationResult {
@@ -73,17 +75,15 @@ export async function calibrateFromPublishedPapers(
   // 从知识库 metrics 获取该方向文献质量概览
   try {
     const kbStyles = await prisma.knowledgeFile.findMany({
-      where: { metrics: { not: "" } },
+      where: { metrics: { not: Prisma.DbNull } },
       select: { metrics: true },
       take: 50,
     });
 
     let highImpactCount = 0;
     for (const k of kbStyles) {
-      try {
-        const m = JSON.parse(k.metrics || "{}") as Record<string, unknown>;
-        if ((m.impactFactor as number || 0) > 8) highImpactCount++;
-      } catch { /* skip */ }
+      const m = parseMetricsJson(k.metrics);
+      if ((m?.impactFactor ?? 0) > 8) highImpactCount++;
     }
     if (highImpactCount > 0) {
       adjustments.push(

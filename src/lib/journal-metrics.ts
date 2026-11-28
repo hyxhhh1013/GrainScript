@@ -15,30 +15,35 @@ export function formatIssnForOpenAlex(issn: string): string {
   return issn.trim();
 }
 
-export function parseMetricsJson(raw: string | null | undefined): JournalMetrics | null {
+export function parseMetricsJson(raw: unknown): JournalMetrics | null {
+  if (raw === null || raw === undefined) return null;
 
-  if (!raw?.trim()) return null;
-
-  try {
-
-    const parsed = JSON.parse(raw) as JournalMetrics & {
+  let parsed: (JournalMetrics & { impactFactor?: unknown; impactFactorYear?: unknown }) | null = null;
+  if (typeof raw === "string") {
+    if (!raw.trim()) return null;
+    try {
+      parsed = JSON.parse(raw) as JournalMetrics & {
+        impactFactor?: unknown;
+        impactFactorYear?: unknown;
+      };
+    } catch {
+      return null;
+    }
+  } else if (typeof raw === "object" && !Array.isArray(raw)) {
+    parsed = raw as JournalMetrics & {
       impactFactor?: unknown;
       impactFactorYear?: unknown;
     };
-    const impactFactor = coerceFiniteNumber(parsed.impactFactor);
-    const impactFactorYear = coerceFiniteNumber(parsed.impactFactorYear);
-    return {
-      ...parsed,
-      impactFactor,
-      impactFactorYear,
-    };
-
-  } catch {
-
-    return null;
-
   }
+  if (!parsed || typeof parsed !== "object") return null;
 
+  const impactFactor = coerceFiniteNumber(parsed.impactFactor);
+  const impactFactorYear = coerceFiniteNumber(parsed.impactFactorYear);
+  return {
+    ...parsed,
+    impactFactor,
+    impactFactorYear,
+  };
 }
 
 function coerceFiniteNumber(value: unknown): number | undefined {

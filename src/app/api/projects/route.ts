@@ -1,26 +1,18 @@
 import { logger } from "@/lib/logger";
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
+import { prismaJsonToString, toPrismaJsonInput } from "@/lib/prisma-json";
 import { unauthorizedResponse, notFoundResponse, errorResponse } from "@/lib/api-response";
 import { validateBody } from "@/lib/api-validate";
 import { projectEvidencePatchSchema } from "@/lib/validations";
 import type { ProjectDTO } from "@/contracts/project";
-import {
-  parseExpandedOutlineSections,
-  serializeExpandedOutlineSections,
-} from "@/contracts/project";
+import { parseExpandedOutlineSections } from "@/contracts/project";
 import { getErrorMessage } from "@/lib/error-utils";
 import type { Prisma } from "@prisma/client";
 
 import { getCoreSectionKeysForMode } from "@/lib/section-registry";
-import {
-  readWritingBlueprint,
-  writeWritingBlueprint,
-} from "@/lib/project-writing-blueprint-db";
-import {
-  readArgumentBlueprint,
-  writeArgumentBlueprint,
-} from "@/lib/project-argument-blueprint-db";
+import { writeWritingBlueprint } from "@/lib/project-writing-blueprint-db";
+import { writeArgumentBlueprint } from "@/lib/project-argument-blueprint-db";
 import {
   parsePaperPassport,
   serializePaperPassport,
@@ -98,11 +90,12 @@ export async function GET(req: NextRequest) {
         mode: project.mode || "review",
         language: langRaw === "en" ? "en" : "zh",
         citationStyle: (project.citationStyle as ProjectDTO["citationStyle"]) || "gbt7714",
-        dataClaims: project.dataClaims || undefined,
-        dataSources: project.dataSources || undefined,
-        writingBlueprint: (await readWritingBlueprint(project.id)) || undefined,
-        argumentBlueprint: (await readArgumentBlueprint(project.id)) || undefined,
-        paperPassport: paperPassportRaw || undefined,
+        charts: prismaJsonToString(project.charts),
+        dataClaims: prismaJsonToString(project.dataClaims),
+        dataSources: prismaJsonToString(project.dataSources),
+        writingBlueprint: prismaJsonToString(project.writingBlueprint),
+        argumentBlueprint: prismaJsonToString(project.argumentBlueprint),
+        paperPassport: paperPassportRaw || prismaJsonToString(project.paperPassport),
         expandedOutlineSections: parseExpandedOutlineSections(project.expandedOutlineSections),
       };
 
@@ -208,17 +201,18 @@ export async function POST(req: NextRequest) {
               ...(language !== undefined
                 ? { language: language === "en" ? "en" : "zh" }
                 : {}),
-              dataClaims, dataSources,
+              ...(dataClaims !== undefined ? { dataClaims: toPrismaJsonInput(dataClaims) } : {}),
+              ...(dataSources !== undefined ? { dataSources: toPrismaJsonInput(dataSources) } : {}),
               ...(expandedOutlineSections !== undefined
                 ? {
-                    expandedOutlineSections: serializeExpandedOutlineSections(
+                    expandedOutlineSections: toPrismaJsonInput(
                       Array.isArray(expandedOutlineSections) ? expandedOutlineSections : [],
                     ),
                   }
                 : {}),
               lastUpdated: new Date(),
               ...(paperPassportJson
-                ? { paperPassport: paperPassportJson }
+                ? { paperPassport: toPrismaJsonInput(paperPassportJson) }
                 : {}),
             } as Prisma.ProjectUpdateInput,
           })
@@ -229,12 +223,13 @@ export async function POST(req: NextRequest) {
               mode: mode === "research" ? "research" : "review",
               language: language === "en" ? "en" : "zh",
               citationStyle,
-              dataClaims, dataSources,
-              expandedOutlineSections: serializeExpandedOutlineSections(
+              ...(dataClaims !== undefined ? { dataClaims: toPrismaJsonInput(dataClaims) } : {}),
+              ...(dataSources !== undefined ? { dataSources: toPrismaJsonInput(dataSources) } : {}),
+              expandedOutlineSections: toPrismaJsonInput(
                 Array.isArray(expandedOutlineSections) ? expandedOutlineSections : [],
               ),
               ...(paperPassportJson
-                ? { paperPassport: paperPassportJson }
+                ? { paperPassport: toPrismaJsonInput(paperPassportJson) }
                 : {}),
             } as Prisma.ProjectUncheckedCreateInput,
           });
@@ -329,8 +324,8 @@ export async function PATCH(req: NextRequest) {
     await prisma.project.update({
       where: { id },
       data: {
-        ...(data.dataClaims !== undefined ? { dataClaims: data.dataClaims } : {}),
-        ...(data.dataSources !== undefined ? { dataSources: data.dataSources } : {}),
+        ...(data.dataClaims !== undefined ? { dataClaims: toPrismaJsonInput(data.dataClaims) } : {}),
+        ...(data.dataSources !== undefined ? { dataSources: toPrismaJsonInput(data.dataSources) } : {}),
         lastUpdated: new Date(),
       },
     });

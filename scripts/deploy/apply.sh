@@ -34,6 +34,11 @@ npm install prisma@^5.22.0 --legacy-peer-deps --ignore-scripts
 echo "→ Prisma Generate（生成 Debian 引擎）"
 ./node_modules/.bin/prisma generate
 
+echo "→ Prisma 预清洗（幂等）"
+if [ -f prisma/pre-push-clean.sql ]; then
+  ./node_modules/.bin/prisma db execute --file prisma/pre-push-clean.sql --schema prisma/schema.prisma
+fi
+
 echo "→ Prisma DB Push"
 ./node_modules/.bin/prisma db push --skip-generate
 

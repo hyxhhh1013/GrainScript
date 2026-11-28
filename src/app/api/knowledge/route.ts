@@ -10,9 +10,9 @@ import { NextRequest, NextResponse } from "next/server";
 import fs from "fs";
 import path from "path";
 import prisma from "@/lib/prisma";
+import { toPrismaJsonInput } from "@/lib/prisma-json";
 import { requireAdmin } from "@/lib/admin/admin-auth";
 import { resolveProjectRuntimePath } from "@/lib/runtime-paths";
-import type { KnowledgeFileRecord } from "@/contracts/knowledge";
 import {
   enrichKnowledgeRecordFromDisk,
   persistKnowledgeFileSizeIfMissing,
@@ -124,10 +124,16 @@ export async function GET(req: NextRequest) {
     const where: Prisma.KnowledgeFileWhereInput = {};
     if (category && category !== "全部") where.category = category;
     if (query) {
+      const likePattern = `%${query}%`;
+      const bibHits = await prisma.$queryRaw<Array<{ id: string }>>`
+        SELECT id FROM "KnowledgeFile"
+        WHERE bib IS NOT NULL AND bib::text ILIKE ${likePattern}
+      `;
+      const bibIds = bibHits.map((r) => r.id);
       where.OR = [
         { name: { contains: query, mode: "insensitive" } },
         { category: { contains: query, mode: "insensitive" } },
-        { bib: { contains: query, mode: "insensitive" } },
+        ...(bibIds.length > 0 ? [{ id: { in: bibIds } }] : []),
       ];
     }
 
@@ -139,7 +145,6 @@ export async function GET(req: NextRequest) {
         orderBy: { name: "asc" },
         skip: (page - 1) * pageSize,
         take: pageSize,
-        include: { _count: { select: { chunks: true } } },
       }),
       prisma.knowledgeFile.count({ where }),
     ]);
@@ -267,7 +272,7 @@ export async function PATCH(req: NextRequest) {
         data: {
           documentType: parsed.documentType || undefined,
           gbTag: parsed.gbTag || undefined,
-          bib: parsed.bib ? JSON.stringify(parsed.bib) : undefined,
+          bib: parsed.bib ? toPrismaJsonInput(parsed.bib) : undefined,
           bibEdited: true,
         },
       });

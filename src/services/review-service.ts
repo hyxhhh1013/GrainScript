@@ -348,6 +348,7 @@ async function persistReview(
   const check = await prisma.reviewCheck.create({
     data: {
       projectId: input.projectId || null,
+      userId: input.userId || null,
       title: input.title,
       content,
       status: "done",
@@ -355,12 +356,12 @@ async function persistReview(
       overallGrade: report.overallGrade,
       summary: report.summary,
       synopsis: report.synopsis,
-      dimensions: JSON.stringify({
+      dimensions: {
         academic: report.dimensions.academic.incomplete ? { incomplete: true } : report.dimensions.academic.score,
         argument: report.dimensions.argument.incomplete ? { incomplete: true } : report.dimensions.argument.score,
         structure: report.dimensions.structure.incomplete ? { incomplete: true } : report.dimensions.structure.score,
         integrity: report.dimensions.integrity.incomplete ? { incomplete: true } : report.dimensions.integrity.score,
-      }),
+      },
     },
   });
 

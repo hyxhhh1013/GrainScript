@@ -1,30 +1,35 @@
+import type { Prisma } from "@prisma/client";
 import prisma from "@/lib/prisma";
+import { prismaJsonToString, toPrismaJsonInput } from "@/lib/prisma-json";
 
-/** Prisma Client 未 generate 时仍可读写作蓝图列 */
+/** 读取项目写作蓝图（返回 JSON 字符串以兼容上层契约） */
 export async function readWritingBlueprint(projectId: string): Promise<string | null> {
-  const rows = await prisma.$queryRaw<{ writingBlueprint: string | null }[]>`
-    SELECT "writingBlueprint" FROM "Project" WHERE "id" = ${projectId} LIMIT 1
-  `;
-  return rows[0]?.writingBlueprint ?? null;
+  const row = await prisma.project.findUnique({
+    where: { id: projectId },
+    select: { writingBlueprint: true },
+  });
+  return prismaJsonToString(row?.writingBlueprint) ?? null;
 }
 
-/** null 表示清空；Prisma Client 滞后时仍可靠写入 */
+/** 写入写作蓝图（null 表示清空，底层存原生 JSONB） */
 export async function writeWritingBlueprint(
   projectId: string,
-  value: string | null,
+  value: string | Record<string, unknown> | null,
 ): Promise<void> {
-  await prisma.$executeRaw`
-    UPDATE "Project" SET "writingBlueprint" = ${value} WHERE "id" = ${projectId}
-  `;
+  await prisma.project.update({
+    where: { id: projectId },
+    data: { writingBlueprint: toPrismaJsonInput(value) },
+  });
 }
 
 /** 事务内写入 writingBlueprint */
 export async function writeWritingBlueprintTx(
-  tx: { $executeRaw: typeof prisma.$executeRaw },
+  tx: Prisma.TransactionClient,
   projectId: string,
-  value: string | null,
+  value: string | Record<string, unknown> | null,
 ): Promise<void> {
-  await tx.$executeRaw`
-    UPDATE "Project" SET "writingBlueprint" = ${value} WHERE "id" = ${projectId}
-  `;
+  await tx.project.update({
+    where: { id: projectId },
+    data: { writingBlueprint: toPrismaJsonInput(value) },
+  });
 }

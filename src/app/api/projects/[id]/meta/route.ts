@@ -1,6 +1,7 @@
 import { logger } from "@/lib/logger";
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
+import { toPrismaJsonInput } from "@/lib/prisma-json";
 import { validateBody } from "@/lib/api-validate";
 import { projectMetaPatchSchema } from "@/lib/validations";
 
@@ -17,9 +18,16 @@ export async function PATCH(
     const { data, errorResponse: ve } = await validateBody(projectMetaPatchSchema, await req.json());
     if (ve) return ve;
 
+    const { writingBlueprint, ...rest } = data;
     const result = await prisma.project.updateMany({
       where: { id, userId },
-      data: { ...data, lastUpdated: new Date() },
+      data: {
+        ...rest,
+        ...(writingBlueprint !== undefined
+          ? { writingBlueprint: toPrismaJsonInput(writingBlueprint) }
+          : {}),
+        lastUpdated: new Date(),
+      },
     });
     if (result.count === 0) return NextResponse.json({ error: "项目未找到" }, { status: 404 });
 

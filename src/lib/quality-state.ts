@@ -45,11 +45,17 @@ export async function persistQualitySections(
 
 const DIMENSIONS: ReviewDimension[] = ["academic", "argument", "structure", "integrity"];
 
-function readIncompleteDimensions(raw: string | null | undefined): Set<ReviewDimension> {
+function readIncompleteDimensions(
+  raw: string | Record<string, unknown> | null | undefined,
+): Set<ReviewDimension> {
   const incomplete = new Set<ReviewDimension>();
   if (!raw) return incomplete;
   try {
-    const parsed = JSON.parse(raw) as Record<string, unknown>;
+    const parsed =
+      typeof raw === "string"
+        ? (JSON.parse(raw) as Record<string, unknown>)
+        : raw;
+    if (!parsed || typeof parsed !== "object") return incomplete;
     for (const dim of DIMENSIONS) {
       const value = parsed[dim];
       if (value && typeof value === "object" && (value as { incomplete?: boolean }).incomplete) {

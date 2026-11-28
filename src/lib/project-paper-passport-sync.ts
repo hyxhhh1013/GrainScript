@@ -1,4 +1,5 @@
 import prisma from "@/lib/prisma";
+import { prismaJsonToString, toPrismaJsonInput } from "@/lib/prisma-json";
 import { parseExpandedOutlineSections } from "@/contracts/project";
 import {
   createInitialPaperPassport,
@@ -109,24 +110,11 @@ function buildSignals(
   };
 }
 
-function normalizePassportColumn(raw: unknown): string | null {
-  if (raw == null) return null;
-  if (typeof raw === "string") return raw;
-  if (typeof raw === "object") return JSON.stringify(raw);
-  return String(raw);
-}
-
-async function readPaperPassportRaw(projectId: string): Promise<string | null> {
-  const rows = await prisma.$queryRaw<{ paperPassport: unknown }[]>`
-    SELECT "paperPassport" FROM "Project" WHERE id = ${projectId} LIMIT 1
-  `;
-  return normalizePassportColumn(rows[0]?.paperPassport ?? null);
-}
-
 async function writePaperPassportRaw(projectId: string, serialized: string): Promise<void> {
-  await prisma.$executeRaw`
-    UPDATE "Project" SET "paperPassport" = ${serialized} WHERE id = ${projectId}
-  `;
+  await prisma.project.update({
+    where: { id: projectId },
+    data: { paperPassport: toPrismaJsonInput(serialized) },
+  });
 }
 
 async function loadProjectPassportSnapshot(
@@ -143,20 +131,18 @@ async function loadProjectPassportSnapshot(
       language: true,
       citationStyle: true,
       expandedOutlineSections: true,
+      paperPassport: true,
       references: { select: { id: true } },
       sections: { select: { key: true, content: true } },
     },
   });
   if (!project) return null;
 
-  let paperPassport: string | null = null;
-  try {
-    paperPassport = await readPaperPassportRaw(projectId);
-  } catch {
-    // 列未迁移或 Prisma client 未 generate 时跳过
-  }
-
-  return { ...project, paperPassport };
+  return {
+    ...project,
+    expandedOutlineSections: prismaJsonToString(project.expandedOutlineSections) ?? null,
+    paperPassport: prismaJsonToString(project.paperPassport) ?? null,
+  };
 }
 
 async function recomputeAndPersistPassport(

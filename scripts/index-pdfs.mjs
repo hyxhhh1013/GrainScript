@@ -471,10 +471,14 @@ async function loadExistingMetaByNameFromPrisma(names = null) {
       for (const f of files) {
         let bib = null;
         if (f.bib) {
-          try {
-            bib = JSON.parse(f.bib);
-          } catch {
-            bib = null;
+          if (typeof f.bib === "object") {
+            bib = f.bib;
+          } else {
+            try {
+              bib = JSON.parse(f.bib);
+            } catch {
+              bib = null;
+            }
           }
         }
         map.set(f.name, {

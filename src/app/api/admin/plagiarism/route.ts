@@ -1,5 +1,5 @@
 import { NextRequest } from "next/server";
-import type { Prisma } from "@prisma/client";
+import { RiskLevel, type Prisma } from "@prisma/client";
 import prisma from "@/lib/prisma";
 import { requireAdmin } from "@/lib/admin/admin-auth";
 import { paginated } from "@/lib/admin/admin-response";
@@ -14,7 +14,9 @@ export async function GET(req: NextRequest) {
 
   const where: Prisma.PlagiarismCheckWhereInput = {};
   if (params.projectId) where.projectId = params.projectId;
-  if (params.risk) where.overallRisk = params.risk;
+  if (params.risk && Object.values(RiskLevel).includes(params.risk as RiskLevel)) {
+    where.overallRisk = params.risk as RiskLevel;
+  }
   if (params.q) where.title = { contains: params.q };
 
   const [checks, total] = await Promise.all([

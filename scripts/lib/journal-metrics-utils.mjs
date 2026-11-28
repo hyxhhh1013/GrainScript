@@ -219,7 +219,9 @@ export function mergeJournalMetrics(existing, incoming) {
 }
 
 export function parseMetricsJson(raw) {
-  if (!raw?.trim()) return null;
+  if (!raw) return null;
+  if (typeof raw === "object" && !Array.isArray(raw)) return raw;
+  if (typeof raw !== "string" || !raw.trim()) return null;
   try {
     return JSON.parse(raw);
   } catch {
@@ -229,5 +231,5 @@ export function parseMetricsJson(raw) {
 
 export function serializeMetrics(metrics) {
   if (!metrics || Object.keys(metrics).length === 0) return null;
-  return JSON.stringify(metrics);
+  return metrics;
 }

@@ -22,8 +22,8 @@ function countClaimsForFile(
 
 export function lookupIngestView(
   fileName: string,
-  dataSourcesJson: string | null | undefined,
-  dataClaimsJson: string | null | undefined,
+  dataSourcesJson: unknown,
+  dataClaimsJson: unknown,
 ): AttachmentIngestView | null {
   const sources = parseDataSources({ dataSources: dataSourcesJson ?? undefined });
   const hits = sources.filter((s) => sourceBelongsToUpload(s.fileName, fileName));

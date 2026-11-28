@@ -16,7 +16,9 @@ export async function GET(req: NextRequest) {
     prisma.user.count(),
     prisma.project.count(),
     prisma.knowledgeFile.count(),
-    prisma.knowledgeChunk.count(),
+    prisma.knowledgeFile
+      .aggregate({ _sum: { chunkCount: true } })
+      .then((r) => r._sum.chunkCount ?? 0),
     prisma.plagiarismCheck.count(),
     prisma.reviewCheck.count(),
     prisma.direction.count(),

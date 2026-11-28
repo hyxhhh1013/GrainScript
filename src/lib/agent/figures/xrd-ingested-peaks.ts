@@ -5,10 +5,11 @@
 
 import type { DataSourceAnalysis } from "@/contracts/data-source";
 import type { EvidenceClaim } from "@/contracts/data-source";
-import { parseDataClaims, parseDataSources, serializeDataClaims } from "@/contracts/project";
+import { parseDataClaims, parseDataSources } from "@/contracts/project";
 import { detectAndParse } from "@/services/data-analysis";
 import type { PeakInfo } from "@/services/xrd";
 import prisma from "@/lib/prisma";
+import { toPrismaJsonInput } from "@/lib/prisma-json";
 
 const THETA_RE = /^(2[_\s-]?theta|two[_\s-]?theta|峰位|2θ)$/i;
 const FWHM_RE = /^(fwhm|fwhm_deg|半高宽|半峰宽)$/i;
@@ -133,6 +134,6 @@ export async function appendXrdResultClaims(opts: {
   const next = [...existing.filter((c) => !replaceIds.has(c.id)), ...opts.claims];
   await prisma.project.update({
     where: { id: opts.projectId },
-    data: { dataClaims: serializeDataClaims(next), lastUpdated: new Date() },
+    data: { dataClaims: toPrismaJsonInput(next), lastUpdated: new Date() },
   });
 }

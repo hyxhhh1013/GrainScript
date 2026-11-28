@@ -58,7 +58,7 @@ async function main() {
         documentType: r.documentType || "paper",
         size: diskSizeForRecord(r),
         mtime: r.mtime ? new Date(r.mtime) : new Date(),
-        bib: r.bib ? JSON.stringify(r.bib) : null,
+        bib: r.bib ?? undefined,
         gbTag: r.gbTag || null,
         parseWarning: r.parseWarning || null,
         bibEdited: !!r.bibEdited,

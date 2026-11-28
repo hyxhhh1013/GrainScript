@@ -639,7 +639,7 @@ export const projectMetaPatchSchema = z
     researchDirection: z.string().optional(),
     outline: z.string().optional(),
     template: z.string().optional(),
-    mode: z.string().optional(),
+    mode: z.enum(["review", "research"]).optional(),
     language: z.enum(["zh", "en"]).optional(),
     writingBlueprint: z.string().nullable().optional(),
   })

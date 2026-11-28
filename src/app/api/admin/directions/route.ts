@@ -1,5 +1,5 @@
 import { NextRequest } from "next/server";
-import type { Prisma } from "@prisma/client";
+import { DirectionStatus, type Prisma } from "@prisma/client";
 import prisma from "@/lib/prisma";
 import { requireAdmin } from "@/lib/admin/admin-auth";
 import { paginated, parseListParams } from "@/lib/admin/admin-response";
@@ -19,7 +19,13 @@ export async function GET(req: NextRequest) {
   const params = parseListParams(searchParams);
 
   const where: Prisma.DirectionWhereInput = {};
-  if (params.status && params.status !== "all") where.status = params.status;
+  if (
+    params.status &&
+    params.status !== "all" &&
+    Object.values(DirectionStatus).includes(params.status as DirectionStatus)
+  ) {
+    where.status = params.status as DirectionStatus;
+  }
   if (params.userId) where.userId = params.userId;
   if (params.q) {
     where.OR = [

@@ -25,10 +25,15 @@ export interface DirectionCheckResult {
 export async function checkCandidatePaper(
   candidate: PaperCandidate,
   directionSlug: string,
+  userId?: string,
 ): Promise<DirectionCheckResult[]> {
   const results: DirectionCheckResult[] = [];
 
-  const direction = await prisma.direction.findUnique({ where: { slug: directionSlug } });
+  const direction = userId
+    ? await prisma.direction.findUnique({
+        where: { userId_slug: { userId, slug: directionSlug } },
+      })
+    : await prisma.direction.findFirst({ where: { slug: directionSlug } });
   if (!direction) return results;
 
   const assets: DirectionAsset[] = Array.isArray(direction.assets)

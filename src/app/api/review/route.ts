@@ -25,6 +25,7 @@ export async function POST(request: NextRequest) {
     const body: ReviewBody = data;
     const report = await runReview({
       projectId: body.projectId,
+      userId,
       title: body.title,
       sections: body.sections.map((s) => ({
         key: s.key,

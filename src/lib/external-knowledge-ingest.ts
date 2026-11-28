@@ -28,6 +28,7 @@ import { downloadOaPdf, isOaAutoImportEnabled } from "@/lib/oa-download";
 import { runPartialPdfIndex } from "@/lib/knowledge-partial-reindex";
 import { resolveKnowledgeFilePath } from "@/lib/safe-path";
 import prisma from "@/lib/prisma";
+import { parsePrismaJson, toPrismaJsonInput } from "@/lib/prisma-json";
 import { createLogger } from "@/lib/logger";
 
 const log = createLogger("external-knowledge-ingest");
@@ -229,22 +230,22 @@ async function findDuplicateFile(hit: ExternalLiteratureHit): Promise<{
   category: string;
   chunkCount: number;
   size: number;
-  bib: string | null;
+  bib: unknown;
 } | null> {
   const doi = normalizeBibliographyDoi(hit.doi);
   if (!doi) return null;
-  const rows = await prisma.knowledgeFile.findMany({
-    where: { bib: { contains: doi } },
-    select: { name: true, category: true, chunkCount: true, size: true, bib: true },
-    take: 20,
-  });
+  const likeDoi = `%${doi}%`;
+  const rows = await prisma.$queryRaw<
+    Array<{ name: string; category: string; chunkCount: number; size: number; bib: unknown }>
+  >`
+    SELECT name, category, "chunkCount", size, bib
+    FROM "KnowledgeFile"
+    WHERE bib IS NOT NULL AND (bib->>'doi' ILIKE ${likeDoi} OR bib::text ILIKE ${likeDoi})
+    LIMIT 20
+  `;
   for (const row of rows) {
-    try {
-      const bib = row.bib ? (JSON.parse(row.bib) as KnowledgeBib) : null;
-      if (normalizeBibliographyDoi(bib?.doi) === doi) return row;
-    } catch {
-      /* continue */
-    }
+    const bib = parsePrismaJson<KnowledgeBib>(row.bib);
+    if (normalizeBibliographyDoi(bib?.doi) === doi) return row;
   }
   return null;
 }
@@ -357,16 +358,10 @@ async function ingestOne(
 
   const dup = await findDuplicateFile(hit);
   if (dup) {
-    const prevBib = (() => {
-      try {
-        return dup.bib ? (JSON.parse(dup.bib) as KnowledgeBib) : {};
-      } catch {
-        return {};
-      }
-    })();
+    const prevBib = parsePrismaJson<KnowledgeBib>(dup.bib) ?? {};
     await prisma.knowledgeFile.update({
       where: { name: dup.name },
-      data: { bib: JSON.stringify({ ...prevBib, ...bib }), mtime: new Date() },
+      data: { bib: toPrismaJsonInput({ ...prevBib, ...bib }), mtime: new Date() },
     });
 
     // 已有真实 PDF：只合并书目
@@ -413,7 +408,7 @@ async function ingestOne(
               documentType: "paper",
               size: saved.bytes,
               chunkCount: 0,
-              bib: JSON.stringify({ ...prevBib, ...bib }),
+              bib: toPrismaJsonInput({ ...prevBib, ...bib }),
               bibEdited: false,
               mtime: new Date(),
             },
@@ -483,7 +478,7 @@ async function ingestOne(
           documentType: "paper",
           size: saved.bytes,
           chunkCount: 0,
-          bib: JSON.stringify(bib),
+          bib: toPrismaJsonInput(bib),
           bibEdited: false,
           mtime: new Date(),
         },
@@ -527,7 +522,7 @@ async function ingestOne(
       documentType: "paper",
       size: 0,
       chunkCount,
-      bib: JSON.stringify(bib),
+      bib: toPrismaJsonInput(bib),
       bibEdited: false,
       mtime: new Date(),
     },
@@ -670,13 +665,7 @@ export async function rebuildExternalAbstractIndexes(
   let mutated = false;
 
   for (const row of rows) {
-    let bib: KnowledgeBib & { abstract?: string } = {};
-    try {
-      bib = row.bib ? (JSON.parse(row.bib) as KnowledgeBib & { abstract?: string }) : {};
-    } catch {
-      skipped += 1;
-      continue;
-    }
+    const bib = parsePrismaJson<KnowledgeBib & { abstract?: string }>(row.bib) ?? {};
     const abstract = typeof bib.abstract === "string" ? bib.abstract.trim() : "";
     if (!isSoftGroundable(abstract)) {
       skipped += 1;

@@ -76,7 +76,7 @@ export async function POST(req: NextRequest) {
     if (errorResponse) return errorResponse;
 
     const existing = await prisma.direction.findUnique({
-      where: { slug: parsed.slug },
+      where: { userId_slug: { userId: auth.userId, slug: parsed.slug } },
     });
     if (existing) {
       return NextResponse.json(

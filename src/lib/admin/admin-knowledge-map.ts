@@ -2,6 +2,7 @@ import type { KnowledgeBib } from "@/contracts/knowledge";
 import { getKnowledgeIndexStatus } from "@/contracts/knowledge";
 import type { AdminKnowledgeFile } from "@/contracts/admin";
 import type { Prisma } from "@prisma/client";
+import { parsePrismaJson } from "@/lib/prisma-json";
 
 interface KnowledgeFileRow {
   id: string;
@@ -10,7 +11,7 @@ interface KnowledgeFileRow {
   documentType: string;
   size: number;
   mtime: Date | null;
-  bib: string | null;
+  bib: unknown;
   bibEdited: boolean;
   parseWarning: string | null;
   chunkCount: number;
@@ -18,14 +19,7 @@ interface KnowledgeFileRow {
 }
 
 export function mapAdminKnowledgeFile(row: KnowledgeFileRow): AdminKnowledgeFile {
-  let bib: KnowledgeBib | null = null;
-  if (row.bib) {
-    try {
-      bib = JSON.parse(row.bib) as KnowledgeBib;
-    } catch {
-      bib = null;
-    }
-  }
+  const bib = parsePrismaJson<KnowledgeBib>(row.bib);
 
   const chunkCount = row.chunkCount > 0 ? row.chunkCount : (row.chunkRowCount ?? 0);
   const indexInfo = getKnowledgeIndexStatus({

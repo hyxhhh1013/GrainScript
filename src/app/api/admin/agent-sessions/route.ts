@@ -1,5 +1,5 @@
 import { NextRequest } from "next/server";
-import type { Prisma } from "@prisma/client";
+import { AgentSessionStatus, type Prisma } from "@prisma/client";
 import prisma from "@/lib/prisma";
 import { requireAdmin } from "@/lib/admin/admin-auth";
 import { paginated, parseListParams } from "@/lib/admin/admin-response";
@@ -31,7 +31,13 @@ export async function GET(req: NextRequest) {
   const pageSize = params.pageSize ?? 20;
 
   const where: Prisma.AgentSessionWhereInput = {};
-  if (params.status && params.status !== "all") where.status = params.status;
+  if (
+    params.status &&
+    params.status !== "all" &&
+    Object.values(AgentSessionStatus).includes(params.status as AgentSessionStatus)
+  ) {
+    where.status = params.status as AgentSessionStatus;
+  }
   if (params.projectId) where.projectId = params.projectId;
   if (params.userId) where.userId = params.userId;
   if (params.q) where.goal = { contains: params.q };

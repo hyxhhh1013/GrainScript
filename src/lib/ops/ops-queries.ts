@@ -1,5 +1,6 @@
 import path from "path";
 import fs from "fs";
+import { AgentSessionStatus, type Prisma } from "@prisma/client";
 import prisma from "@/lib/prisma";
 import { getAllKeys, resolveProviderModel } from "@/lib/ai";
 import { collectProcessHealth } from "@/lib/admin/admin-process-health";
@@ -80,7 +81,9 @@ export async function loadOpsHealth(): Promise<OpsHealth> {
   const [fileCount, chunkCount, agentTotal, agentError, agentError24h, agentRunning, processHealth, sizeBytes] =
     await Promise.all([
       prisma.knowledgeFile.count(),
-      prisma.knowledgeChunk.count(),
+      prisma.knowledgeFile
+        .aggregate({ _sum: { chunkCount: true } })
+        .then((r) => r._sum.chunkCount ?? 0),
       prisma.agentSession.count(),
       prisma.agentSession.count({ where: { status: "error" } }),
       prisma.agentSession.count({ where: { status: "error", updatedAt: { gte: since24h } } }),
@@ -156,7 +159,9 @@ export async function loadOpsStats(): Promise<OpsStats> {
     prisma.user.count(),
     prisma.project.count(),
     prisma.knowledgeFile.count(),
-    prisma.knowledgeChunk.count(),
+    prisma.knowledgeFile
+      .aggregate({ _sum: { chunkCount: true } })
+      .then((r) => r._sum.chunkCount ?? 0),
     prisma.plagiarismCheck.count(),
     prisma.reviewCheck.count(),
     prisma.direction.count(),
@@ -203,15 +208,9 @@ export async function listOpsSessions(input: {
   intentKind?: string;
   limit: number;
 }): Promise<OpsSessionList> {
-  const where: {
-    status?: string;
-    goal?: { contains: string; mode: "insensitive" };
-    id?: string;
-    OR?: Array<{ goal: { contains: string; mode: "insensitive" } } | { id: string }>;
-    snapshot?: { path: string[]; equals: string };
-  } = {};
+  const where: Prisma.AgentSessionWhereInput = {};
   if (input.status && input.status !== "all" && SESSION_STATUSES.has(input.status)) {
-    where.status = input.status;
+    where.status = input.status as AgentSessionStatus;
   }
   const q = input.q?.trim() ?? "";
   if (q) {

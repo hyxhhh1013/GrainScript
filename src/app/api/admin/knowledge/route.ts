@@ -60,7 +60,6 @@ export async function GET(req: NextRequest) {
       orderBy: buildOrderBy(params.sortBy, params.sortOrder),
       skip: (page - 1) * pageSize,
       take: pageSize,
-      include: { _count: { select: { chunks: true } } },
     }),
     prisma.knowledgeFile.count({ where }),
   ]);
@@ -77,7 +76,6 @@ export async function GET(req: NextRequest) {
       bibEdited: f.bibEdited,
       parseWarning: f.parseWarning,
       chunkCount: f.chunkCount,
-      chunkRowCount: f._count.chunks,
     }),
   );
 

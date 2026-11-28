@@ -76,11 +76,12 @@ function isDataSourceAnalysis(value: unknown): value is DataSourceAnalysis {
   return true;
 }
 
-/** 安全解析 project.dataClaims JSON → EvidenceClaim[] */
-export function parseDataClaims(project: Pick<ProjectDTO, "dataClaims">): EvidenceClaim[] {
-  if (!project.dataClaims) return [];
+/** 安全解析 project.dataClaims（JSONB 数组或 JSON 字符串）→ EvidenceClaim[] */
+export function parseDataClaims(project: { dataClaims?: unknown }): EvidenceClaim[] {
+  const raw = project.dataClaims;
+  if (!raw) return [];
   try {
-    const parsed: unknown = JSON.parse(project.dataClaims);
+    const parsed: unknown = typeof raw === "string" ? JSON.parse(raw) : raw;
     if (!Array.isArray(parsed)) return [];
     return parsed.filter(isEvidenceClaim);
   } catch {
@@ -88,11 +89,12 @@ export function parseDataClaims(project: Pick<ProjectDTO, "dataClaims">): Eviden
   }
 }
 
-/** 安全解析 project.dataSources JSON → DataSourceAnalysis[] */
-export function parseDataSources(project: Pick<ProjectDTO, "dataSources">): DataSourceAnalysis[] {
-  if (!project.dataSources) return [];
+/** 安全解析 project.dataSources（JSONB 数组或 JSON 字符串）→ DataSourceAnalysis[] */
+export function parseDataSources(project: { dataSources?: unknown }): DataSourceAnalysis[] {
+  const raw = project.dataSources;
+  if (!raw) return [];
   try {
-    const parsed: unknown = JSON.parse(project.dataSources);
+    const parsed: unknown = typeof raw === "string" ? JSON.parse(raw) : raw;
     if (!Array.isArray(parsed)) return [];
     return parsed.filter(isDataSourceAnalysis);
   } catch {
@@ -100,7 +102,7 @@ export function parseDataSources(project: Pick<ProjectDTO, "dataSources">): Data
   }
 }
 
-/** 序列化 evidence 字段回 Project JSON 列 */
+/** 序列化 evidence 字段回 Project JSON 字符串（前端 DTO / HTTP 传输用） */
 export function serializeDataClaims(claims: EvidenceClaim[]): string {
   return JSON.stringify(claims);
 }
@@ -109,9 +111,13 @@ export function serializeDataSources(sources: DataSourceAnalysis[]): string {
   return JSON.stringify(sources);
 }
 
-/** 解析 DB 中的 expandedOutlineSections JSON → 大纲任务 id 列表 */
-export function parseExpandedOutlineSections(raw: string | null | undefined): string[] {
-  if (!raw?.trim()) return [];
+/** 解析 DB 中的 expandedOutlineSections（JSONB 数组或 JSON 字符串）→ 大纲任务 id 列表 */
+export function parseExpandedOutlineSections(raw: unknown): string[] {
+  if (!raw) return [];
+  if (Array.isArray(raw)) {
+    return raw.filter((id): id is string => typeof id === "string" && id.length > 0);
+  }
+  if (typeof raw !== "string" || !raw.trim()) return [];
   try {
     const parsed: unknown = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];

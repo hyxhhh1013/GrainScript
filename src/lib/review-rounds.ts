@@ -1,4 +1,5 @@
 import prisma from "@/lib/prisma";
+import { toPrismaJsonInput } from "@/lib/prisma-json";
 import type { ReviewInput, ReviewIssue, ReviewReport } from "@/contracts/review";
 import {
   REVIEW_MAX_ROUNDS,
@@ -10,16 +11,16 @@ import { runReview } from "@/services/review-service";
 import { syncProjectPaperPassport } from "@/lib/project-paper-passport-sync";
 import {
   parsePaperPassport,
-  serializePaperPassport,
   type PaperPassport,
 } from "@/contracts/paper-passport";
 
 async function readPassportDoneCount(projectId: string): Promise<number | null> {
   try {
-    const rows = await prisma.$queryRaw<{ paperPassport: string | null }[]>`
-      SELECT "paperPassport" FROM "Project" WHERE "id" = ${projectId} LIMIT 1
-    `;
-    const passport = parsePaperPassport(rows[0]?.paperPassport ?? null);
+    const row = await prisma.project.findUnique({
+      where: { id: projectId },
+      select: { paperPassport: true },
+    });
+    const passport = parsePaperPassport(row?.paperPassport ?? null);
     if (!passport?.reviewRound) return null;
     return Math.min(
       Math.max(0, passport.reviewRound.doneCount),
@@ -92,10 +93,11 @@ async function patchPassportReviewSnapshot(
   projectId: string,
   status: ReviewRoundStatus,
 ): Promise<void> {
-  const rows = await prisma.$queryRaw<{ paperPassport: string | null }[]>`
-    SELECT "paperPassport" FROM "Project" WHERE "id" = ${projectId} LIMIT 1
-  `;
-  const passport = parsePaperPassport(rows[0]?.paperPassport ?? null);
+  const row = await prisma.project.findUnique({
+    where: { id: projectId },
+    select: { paperPassport: true },
+  });
+  const passport = parsePaperPassport(row?.paperPassport ?? null);
   if (!passport) return;
 
   const next: PaperPassport = {
@@ -111,10 +113,10 @@ async function patchPassportReviewSnapshot(
     updatedAt: Date.now(),
   };
 
-  await prisma.$executeRaw`
-    UPDATE "Project" SET "paperPassport" = ${serializePaperPassport(next)}
-    WHERE "id" = ${projectId}
-  `;
+  await prisma.project.update({
+    where: { id: projectId },
+    data: { paperPassport: toPrismaJsonInput(next) },
+  });
 }
 
 /**

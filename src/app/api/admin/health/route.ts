@@ -64,7 +64,9 @@ export async function GET(req: NextRequest) {
     processHealth,
   ] = await Promise.all([
     prisma.knowledgeFile.count(),
-    prisma.knowledgeChunk.count(),
+    prisma.knowledgeFile
+      .aggregate({ _sum: { chunkCount: true } })
+      .then((r) => r._sum.chunkCount ?? 0),
     prisma.knowledgeFile.count({ where: { category: "未分类" } }),
     prisma.knowledgeFile.findMany({
       select: { name: true, category: true, size: true },

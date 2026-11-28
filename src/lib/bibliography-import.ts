@@ -10,23 +10,27 @@ import { generateBibliographyFileName } from "@/lib/bib-import/import-names";
 import { findPdfMatchForTitle, normalizeTitleKey } from "@/lib/bib-import/match-pdf";
 import type { ParsedBibliographyEntry } from "@/lib/bib-import/parse-ris";
 import { enrichBibFromCrossref, mergeBibliographyEnrichment } from "@/lib/crossref-bib";
+import { KnowledgeDocumentType } from "@prisma/client";
 import prisma from "@/lib/prisma";
+import { parsePrismaJson, toPrismaJsonInput } from "@/lib/prisma-json";
+
+function toKnowledgeDocType(raw?: string): KnowledgeDocumentType {
+  if (raw && Object.values(KnowledgeDocumentType).includes(raw as KnowledgeDocumentType)) {
+    return raw as KnowledgeDocumentType;
+  }
+  return KnowledgeDocumentType.paper;
+}
 import { invalidateBibCache } from "@/lib/rag";
 
 type ExistingRow = {
   name: string;
   size: number;
   bibEdited: boolean;
-  bib: string | null;
+  bib: unknown;
 };
 
-function parseStoredBib(raw: string | null): KnowledgeBib | null {
-  if (!raw) return null;
-  try {
-    return JSON.parse(raw) as KnowledgeBib;
-  } catch {
-    return null;
-  }
+function parseStoredBib(raw: unknown): KnowledgeBib | null {
+  return parsePrismaJson<KnowledgeBib>(raw);
 }
 
 function findDuplicate(
@@ -133,8 +137,8 @@ async function mergeIntoExisting(
   await prisma.knowledgeFile.update({
     where: { name: targetName },
     data: {
-      bib: JSON.stringify(merged),
-      ...(documentType ? { documentType } : {}),
+      bib: toPrismaJsonInput(merged),
+      ...(documentType ? { documentType: toKnowledgeDocType(documentType) } : {}),
     },
   });
   return "updated";
@@ -150,10 +154,10 @@ async function createBibliographyRecord(
     data: {
       name,
       category,
-      documentType,
+      documentType: toKnowledgeDocType(documentType),
       size: 0,
       chunkCount: 0,
-      bib: JSON.stringify(bib),
+      bib: toPrismaJsonInput(bib),
       bibEdited: false,
       mtime: new Date(),
     },

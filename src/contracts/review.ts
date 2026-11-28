@@ -119,6 +119,7 @@ export interface ReviewConfig {
 
 export interface ReviewInput {
   projectId?: string;
+  userId?: string;
   title: string;
   sections: Array<{
     key: string;       // abstract / introduction / background / literature_body / methods / results / conclusion …
@@ -188,8 +189,8 @@ export interface ReviewDetailRecord {
   status: string;
   createdAt: string;
   dimensionScores?: string | null;
-  /** ReviewCheck.dimensions：各维分数，或 `{ incomplete: true }` */
-  dimensions?: string | null;
+  /** ReviewCheck.dimensions：各维分数，或 `{ incomplete: true }`（JSONB 对象或旧 JSON 字符串） */
+  dimensions?: string | Record<string, unknown> | null;
 }
 
 export interface ReviewDetailIssueRecord {

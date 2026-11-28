@@ -2,7 +2,7 @@
  * 一次性迁移：data/metadata.json → Prisma KnowledgeFile
  * 运行：npx tsx scripts/migrate-knowledge-to-prisma.ts
  */
-import { PrismaClient } from "@prisma/client";
+import { KnowledgeDocumentType, Prisma, PrismaClient } from "@prisma/client";
 import fs from "fs";
 import path from "path";
 
@@ -33,10 +33,14 @@ async function main() {
       const data = {
         name: r.name,
         category: r.category || "未分类",
-        documentType: r.documentType || "paper",
+        documentType:
+          r.documentType &&
+          Object.values(KnowledgeDocumentType).includes(r.documentType as KnowledgeDocumentType)
+            ? (r.documentType as KnowledgeDocumentType)
+            : KnowledgeDocumentType.paper,
         size: r.size || 0,
         mtime: r.mtime ? new Date(r.mtime) : new Date(),
-        bib: r.bib ? JSON.stringify(r.bib) : null,
+        bib: r.bib ? (r.bib as Prisma.InputJsonValue) : Prisma.DbNull,
         gbTag: r.gbTag || null,
         parseWarning: r.parseWarning || null,
         bibEdited: r.bibEdited ?? false,

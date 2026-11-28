@@ -1,5 +1,5 @@
 import { NextRequest } from "next/server";
-import type { Prisma } from "@prisma/client";
+import { ProjectMode, type Prisma } from "@prisma/client";
 import prisma from "@/lib/prisma";
 import { requireAdmin } from "@/lib/admin/admin-auth";
 import { paginated, success, badRequest } from "@/lib/admin/admin-response";
@@ -21,7 +21,9 @@ export async function GET(req: NextRequest) {
   const where: Prisma.ProjectWhereInput = {};
   if (params.userId) where.userId = params.userId;
   if (params.template) where.template = params.template;
-  if (params.mode) where.mode = params.mode;
+  if (params.mode && Object.values(ProjectMode).includes(params.mode as ProjectMode)) {
+    where.mode = params.mode as ProjectMode;
+  }
   if (params.q) where.title = { contains: params.q };
 
   const sortField = params.sortBy === "title" || params.sortBy === "template" || params.sortBy === "mode"

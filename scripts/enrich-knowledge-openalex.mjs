@@ -14,6 +14,7 @@ const prisma = new PrismaClient();
 
 function parseBib(raw) {
   if (!raw) return null;
+  if (typeof raw === "object" && !Array.isArray(raw)) return raw;
   try {
     return JSON.parse(raw);
   } catch {
@@ -92,8 +93,8 @@ async function main() {
       await prisma.knowledgeFile.update({
         where: { id: file.id },
         data: {
-          metrics: serializeMetrics(mergedMetrics),
-          bib: JSON.stringify(bibPatch),
+          metrics: serializeMetrics(mergedMetrics) ?? undefined,
+          bib: bibPatch,
         },
       });
     }

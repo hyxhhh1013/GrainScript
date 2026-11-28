@@ -1,6 +1,7 @@
 import fs from "fs";
 import path from "path";
 import prisma from "@/lib/prisma";
+import { parsePrismaJson, toPrismaJsonInput } from "@/lib/prisma-json";
 import { resolveProjectRuntimePath } from "@/lib/runtime-paths";
 import type { KnowledgeBib, KnowledgeFileRecord } from "@/contracts/knowledge";
 import type { BibEntry } from "@/lib/rag";
@@ -9,7 +10,6 @@ import {
   mergeJournalMetrics,
   parseJournalMetricsUpload,
   parseMetricsJson,
-  serializeMetrics,
   type ApplyJournalMetricsResult,
   type JournalMetricsLookup,
 } from "@/lib/journal-metrics";
@@ -43,13 +43,8 @@ export function loadMetadataJsonFallback(): KnowledgeFileRecord[] {
   return [];
 }
 
-export function parseBibField(bib: string | null): KnowledgeBib | null {
-  if (!bib) return null;
-  try {
-    return JSON.parse(bib) as KnowledgeBib;
-  } catch {
-    return null;
-  }
+export function parseBibField(bib: unknown): KnowledgeBib | null {
+  return parsePrismaJson<KnowledgeBib>(bib);
 }
 
 type KnowledgeFileRow = {
@@ -58,12 +53,12 @@ type KnowledgeFileRow = {
   documentType: string;
   size: number;
   mtime: Date | null;
-  bib: string | null;
+  bib: unknown;
   gbTag: string | null;
   parseWarning: string | null;
   bibEdited: boolean;
   chunkCount?: number;
-  metrics?: string | null;
+  metrics?: unknown;
   _count?: { chunks: number };
 };
 
@@ -296,7 +291,7 @@ export async function applyJournalMetricsFromLookup(
     if (!options?.dryRun) {
       await prisma.knowledgeFile.update({
         where: { id: file.id },
-        data: { metrics: serializeMetrics(merged) },
+        data: { metrics: toPrismaJsonInput(merged) },
       });
     }
     updated++;
@@ -325,7 +320,6 @@ export async function applyJournalMetricsFromUpload(
 export async function getKnowledgeFileByName(name: string): Promise<KnowledgeFileRecord | null> {
   const row = await prisma.knowledgeFile.findUnique({
     where: { name },
-    include: { _count: { select: { chunks: true } } },
   });
   if (row) return prismaRowToKnowledgeRecord(row);
 
@@ -436,9 +430,7 @@ export async function buildBibMap(): Promise<Map<string, BibEntry>> {
   const map = new Map<string, BibEntry>();
 
   try {
-    const files = await prisma.knowledgeFile.findMany({
-      include: { _count: { select: { chunks: true } } },
-    });
+    const files = await prisma.knowledgeFile.findMany();
     for (const f of files) {
       mergeBibEntry(map, prismaRowToKnowledgeRecord(f));
     }

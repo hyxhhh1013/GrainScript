@@ -13,6 +13,7 @@ import { mapToSectionForMode } from "@/lib/utils";
 import { readWritingBlueprint } from "@/lib/project-writing-blueprint-db";
 import { rowsToSoftReferenceEvidence } from "@/lib/reference-evidence";
 import prisma from "@/lib/prisma";
+import { parsePrismaJson } from "@/lib/prisma-json";
 
 export interface AgentSectionFill {
   key: string;
@@ -102,15 +103,9 @@ export async function loadAgentProject(
   if (!project) return null;
 
   let dataClaims: EvidenceClaim[] = [];
-  if (project.dataClaims) {
-    try {
-      const parsed = JSON.parse(project.dataClaims) as unknown;
-      if (Array.isArray(parsed)) {
-        dataClaims = parsed as EvidenceClaim[];
-      }
-    } catch {
-      dataClaims = [];
-    }
+  const parsedClaims = parsePrismaJson<unknown>(project.dataClaims);
+  if (Array.isArray(parsedClaims)) {
+    dataClaims = parsedClaims as EvidenceClaim[];
   }
 
   const writingBlueprintRaw = await readWritingBlueprint(projectId);
@@ -234,21 +229,17 @@ export async function loadAgentProject(
   }
 
   let argumentBlueprintSummary: string | null = null;
-  if (project.argumentBlueprint?.trim()) {
-    try {
-      const ab = JSON.parse(project.argumentBlueprint) as {
-        centralThesis?: string;
-        chains?: unknown[];
-      };
-      argumentBlueprintSummary = [
-        ab.centralThesis?.slice(0, 200),
-        Array.isArray(ab.chains) ? `链条 ${ab.chains.length} 条` : "",
-      ]
-        .filter(Boolean)
-        .join("；") || "（已有论证蓝图）";
-    } catch {
-      argumentBlueprintSummary = "（已有论证蓝图）";
-    }
+  const parsedAb = parsePrismaJson<{ centralThesis?: string; chains?: unknown[] }>(
+    project.argumentBlueprint,
+  );
+  const hasArgumentBlueprint = parsedAb !== null;
+  if (parsedAb) {
+    argumentBlueprintSummary = [
+      parsedAb.centralThesis?.slice(0, 200),
+      Array.isArray(parsedAb.chains) ? `链条 ${parsedAb.chains.length} 条` : "",
+    ]
+      .filter(Boolean)
+      .join("；") || "（已有论证蓝图）";
   }
 
   const referenceClassificationSig = project.referenceSources
@@ -308,7 +299,7 @@ export async function loadAgentProject(
     globalContext,
     currentPhase,
     hasWritingBlueprint: Boolean(writingBlueprintRaw?.trim()),
-    hasArgumentBlueprint: Boolean(project.argumentBlueprint?.trim()),
+    hasArgumentBlueprint,
     sectionFills,
     writingBlueprintSummary,
     blueprintWritingOrder,

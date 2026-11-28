@@ -1,9 +1,7 @@
 import type { BilingualAbstract } from "@/contracts/bilingual-abstract";
-import {
-  parsePaperPassport,
-  serializePaperPassport,
-} from "@/contracts/paper-passport";
+import { parsePaperPassport } from "@/contracts/paper-passport";
 import prisma from "@/lib/prisma";
+import { toPrismaJsonInput } from "@/lib/prisma-json";
 import { syncProjectPaperPassport } from "@/lib/project-paper-passport-sync";
 
 /** 主语言写入 Project.abstract，双语写入 Passport.abstractSnapshot */
@@ -14,15 +12,12 @@ export async function persistBilingualAbstract(
 ): Promise<void> {
   const primary = primaryLanguage === "en" ? bilingual.en : bilingual.zh;
 
-  await prisma.project.update({
+  const existing = await prisma.project.findUnique({
     where: { id: projectId },
-    data: { abstract: primary },
+    select: { paperPassport: true },
   });
+  const passport = parsePaperPassport(existing?.paperPassport ?? null);
 
-  const rows = await prisma.$queryRaw<{ paperPassport: string | null }[]>`
-    SELECT "paperPassport" FROM "Project" WHERE "id" = ${projectId} LIMIT 1
-  `;
-  const passport = parsePaperPassport(rows[0]?.paperPassport ?? null);
   if (passport) {
     passport.abstractSnapshot = {
       chars: primary.replace(/\s+/g, "").length,
@@ -31,10 +26,18 @@ export async function persistBilingualAbstract(
       en: bilingual.en,
     };
     passport.updatedAt = bilingual.generatedAt;
-    await prisma.$executeRaw`
-      UPDATE "Project" SET "paperPassport" = ${serializePaperPassport(passport)}
-      WHERE "id" = ${projectId}
-    `;
+    await prisma.project.update({
+      where: { id: projectId },
+      data: {
+        abstract: primary,
+        paperPassport: toPrismaJsonInput(passport),
+      },
+    });
+  } else {
+    await prisma.project.update({
+      where: { id: projectId },
+      data: { abstract: primary },
+    });
   }
 
   try {

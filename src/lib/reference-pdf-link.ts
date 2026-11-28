@@ -5,6 +5,7 @@
 
 import { normalizeBibliographyDoi } from "@/lib/bib-import/doi";
 import prisma from "@/lib/prisma";
+import { parsePrismaJson } from "@/lib/prisma-json";
 
 export interface KnowledgePdfCandidate {
   name: string;
@@ -62,28 +63,22 @@ export async function findKnowledgePdfByTitle(
 
   // 取一个有区分度的查询片段缩小数据库扫描范围
   const probe = title.length > 24 ? title.slice(0, 24).trim() : title;
-  const rows = await prisma.knowledgeFile.findMany({
-    where: {
-      size: { gt: 0 },
-      name: { endsWith: ".pdf", mode: "insensitive" },
-      OR: [
-        { name: { contains: probe, mode: "insensitive" } },
-        { bib: { contains: probe, mode: "insensitive" } },
-      ],
-    },
-    select: { name: true, category: true, size: true, chunkCount: true, bib: true },
-    take: 25,
-  });
+  const likeProbe = `%${probe}%`;
+  const rows = await prisma.$queryRaw<
+    Array<{ name: string; category: string; size: number; chunkCount: number; bib: unknown }>
+  >`
+    SELECT name, category, size, "chunkCount", bib
+    FROM "KnowledgeFile"
+    WHERE size > 0
+      AND name ILIKE '%.pdf'
+      AND (name ILIKE ${likeProbe} OR bib->>'title' ILIKE ${likeProbe})
+    LIMIT 25
+  `;
 
   const hits: KnowledgePdfCandidate[] = [];
   for (const row of rows) {
-    let bibTitle = "";
-    try {
-      const bib = row.bib ? (JSON.parse(row.bib) as { title?: string }) : null;
-      bibTitle = bib?.title ?? "";
-    } catch {
-      bibTitle = "";
-    }
+    const bib = parsePrismaJson<{ title?: string }>(row.bib);
+    const bibTitle = bib?.title ?? "";
     const normBibTitle = bibTitle ? normalizeTitleForMatch(bibTitle) : "";
     const normName = normalizeTitleForMatch(row.name);
 
@@ -126,20 +121,21 @@ export function pickKnowledgePdf(
 export async function findKnowledgePdfByDoi(doi: string): Promise<KnowledgePdfHit | null> {
   const canon = normalizeBibliographyDoi(doi);
   if (!canon) return null;
-  const rows = await prisma.knowledgeFile.findMany({
-    where: { bib: { contains: canon }, size: { gt: 0 } },
-    select: { name: true, category: true, size: true, chunkCount: true, bib: true },
-    take: 20,
-  });
+  const likeCanon = `%${canon}%`;
+  const rows = await prisma.$queryRaw<
+    Array<{ name: string; category: string; size: number; chunkCount: number; bib: unknown }>
+  >`
+    SELECT name, category, size, "chunkCount", bib
+    FROM "KnowledgeFile"
+    WHERE size > 0
+      AND bib IS NOT NULL
+      AND (bib->>'doi' ILIKE ${likeCanon} OR bib::text ILIKE ${likeCanon})
+    LIMIT 20
+  `;
   const candidates: KnowledgePdfCandidate[] = [];
   for (const row of rows) {
-    let bibDoi: string | null = null;
-    try {
-      const bib = row.bib ? (JSON.parse(row.bib) as { doi?: string }) : null;
-      bibDoi = bib?.doi ?? null;
-    } catch {
-      bibDoi = null;
-    }
+    const bib = parsePrismaJson<{ doi?: string }>(row.bib);
+    const bibDoi = bib?.doi ?? null;
     candidates.push({
       name: row.name,
       category: row.category,

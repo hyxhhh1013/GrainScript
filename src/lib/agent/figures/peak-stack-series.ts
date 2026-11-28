@@ -46,9 +46,10 @@ export function shortSourceLabel(fileName: string): string {
   return last.replace(/\.[^.]+$/, "").trim() || fileName;
 }
 
-export function parseStoredSources(raw: string): DataSourceAnalysis[] {
+export function parseStoredSources(raw: unknown): DataSourceAnalysis[] {
+  if (!raw) return [];
   try {
-    const parsed: unknown = JSON.parse(raw);
+    const parsed: unknown = typeof raw === "string" ? JSON.parse(raw) : raw;
     if (!Array.isArray(parsed)) return [];
     return parsed.filter((item): item is DataSourceAnalysis =>
       isRecord(item) && typeof item.fileName === "string",

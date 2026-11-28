@@ -4,14 +4,10 @@
  */
 
 import type { DataSourceAnalysis, EvidenceClaim } from "@/contracts/data-source";
-import {
-  parseDataClaims,
-  parseDataSources,
-  serializeDataClaims,
-  serializeDataSources,
-} from "@/contracts/project";
+import { parseDataClaims, parseDataSources } from "@/contracts/project";
 import { assessDataFoundation, type DataFoundation } from "@/lib/agent/data-foundation";
 import prisma from "@/lib/prisma";
+import { toPrismaJsonInput } from "@/lib/prisma-json";
 
 /** 与 use-evidence.normalizeSourceId 一致 */
 export function normalizeIngestSourceId(fileName: string): string {
@@ -92,8 +88,8 @@ export async function persistIngestedAnalysis(
   await prisma.project.update({
     where: { id: input.projectId },
     data: {
-      dataSources: serializeDataSources(sources),
-      dataClaims: serializeDataClaims(claims),
+      dataSources: toPrismaJsonInput(sources),
+      dataClaims: toPrismaJsonInput(claims),
       lastUpdated: new Date(),
     },
   });
