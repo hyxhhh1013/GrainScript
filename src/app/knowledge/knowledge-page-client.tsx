@@ -7,6 +7,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Database, Upload, Globe, BookOpen } from "lucide-react";
 import { PageHeader } from "@/components/layout/page-header";
 import { useAuth } from "@/lib/auth-context";
+import { useI18n } from "@/lib/i18n";
 import { useKnowledgeList } from "@/hooks/use-knowledge-list";
 import { KnowledgeReindexProgress } from "@/components/shared/knowledge/knowledge-reindex-progress";
 import { KnowledgeReindexMenu } from "@/components/shared/knowledge/knowledge-reindex-menu";
@@ -22,6 +23,7 @@ export default function KnowledgePageClient() {
   const router = useRouter();
   const kb = useKnowledgeList();
   const { user } = useAuth();
+  const { t } = useI18n();
   const canDeleteKnowledge = user?.role === "admin";
   const [mainTab, setMainTab] = useState<"local" | "external">("local");
   const [isBibImportOpen, setIsBibImportOpen] = useState(false);
@@ -29,8 +31,8 @@ export default function KnowledgePageClient() {
   return (
     <>
       <PageHeader
-        title="知识库管理"
-        subtitle="集成混合检索与分类管理，支持高效组织私有 PDF 文献库"
+        title={t.knowledge.title}
+        subtitle={t.knowledge.subtitle}
         icon={Database}
         className="mb-5"
         actions={
@@ -46,7 +48,7 @@ export default function KnowledgePageClient() {
                 }`}
               >
                 <Database className="h-3.5 w-3.5" />
-                本地库
+                {t.knowledge.localTab}
               </button>
               <button
                 type="button"
@@ -58,7 +60,7 @@ export default function KnowledgePageClient() {
                 }`}
               >
                 <Globe className="h-3.5 w-3.5" />
-                外部检索
+                {t.knowledge.externalTab}
               </button>
             </div>
 

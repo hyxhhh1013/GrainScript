@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/lib/auth-context";
+import { useI18n } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import type { DirectionSummaryItem } from "@/contracts/direction";
 import { fetchDirectionsSummary } from "@/services/direction";
@@ -19,6 +20,7 @@ type LoadState = "loading" | "ready" | "unauthorized" | "empty" | "error";
 
 export function DirectionsOverview() {
   const { user, loading: authLoading } = useAuth();
+  const { t } = useI18n();
   const [items, setItems] = useState<DirectionSummaryItem[]>([]);
   const [loadState, setLoadState] = useState<LoadState>("loading");
 
@@ -55,9 +57,9 @@ export function DirectionsOverview() {
       <section id="directions">
         <div className="mb-4 flex items-center gap-3">
           <div className="h-5 w-1 rounded-full bg-[#1a5632]/30" />
-          <h2 className="text-sm font-semibold tracking-wide text-[#9aa8a0]">研究方向</h2>
+          <h2 className="text-sm font-semibold tracking-wide text-[#9aa8a0]">{t.directions.heading}</h2>
         </div>
-        <p className="text-xs text-[#b8c4bc]">正在加载方向数据…</p>
+        <p className="text-xs text-[#b8c4bc]">{t.directions.loading}</p>
       </section>
     );
   }
@@ -71,9 +73,9 @@ export function DirectionsOverview() {
               <Compass className="h-5 w-5 text-[#1a5632]" />
             </div>
             <div>
-              <h2 className="text-sm font-semibold text-[#122820]">研究方向 · 资产盘点与路线图</h2>
+              <h2 className="text-sm font-semibold text-[#122820]">{t.directions.unauthTitle}</h2>
               <p className="mt-1 text-xs leading-relaxed text-[#6b7c72]">
-                方向战略规划（实验资产盘点、Socratic 预承诺、8 维度分析与论文路线图）按账号隔离，登录后即可管理。
+                {t.directions.unauthDesc}
               </p>
             </div>
           </div>
@@ -83,7 +85,7 @@ export function DirectionsOverview() {
               className="h-9 rounded-full bg-[#1a5632] px-4 text-xs text-white hover:bg-[#144a2a]"
             >
               <LogIn className="mr-1.5 h-3.5 w-3.5" />
-              登录后查看
+              {t.directions.loginToView}
             </Button>
           </Link>
         </div>

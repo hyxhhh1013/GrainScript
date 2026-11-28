@@ -10,6 +10,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-1a5632.svg)](LICENSE)
 [![CI](https://github.com/hyxhhh1013/GrainScript/actions/workflows/ci.yml/badge.svg)](https://github.com/hyxhhh1013/GrainScript/actions/workflows/ci.yml)
+[![Docs](https://img.shields.io/badge/Docs-GitHub%20Pages-1a5632.svg)](https://hyxhhh1013.github.io/GrainScript/)
 [![Next.js](https://img.shields.io/badge/Next.js-16-black.svg?logo=next.js)](https://nextjs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-Strict-3178c6.svg?logo=typescript)](https://www.typescriptlang.org/)
 [![Tests](https://img.shields.io/badge/Vitest-2100%2B%20tests-6e9f18.svg?logo=vitest)](package.json)
@@ -205,8 +206,8 @@ prisma/                   # PostgreSQL schema
 - [x] Generic OpenAI-compatible provider support (OpenAI / OpenRouter / Ollama)
 - [x] One-command Docker Compose deployment & configurable branding
 - [x] Built-in sample dataset & one-click `npm run seed:demo` (`SEED_DEMO=1`)
-- [ ] Full English UI internationalization (`next-intl`)
-- [ ] Discipline presets (Materials, Biology, CS, Chemistry, Agriculture)
+- [x] Live ZH/EN UI language switcher (Home, Auth, Guide, Knowledge header) & bilingual GitHub Pages docs site
+- [ ] Deep English localization across workbench sub-panels & discipline presets
 - [ ] Community journal export templates & chart plugin marketplace
 
 ---

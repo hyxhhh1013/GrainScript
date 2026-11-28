@@ -1,11 +1,10 @@
+"use client";
+
 import type { ReactNode } from "react";
 import type { AppModule, HomeModuleCategory } from "@/contracts/modules";
-import {
-  HOME_CATEGORY_ORDER,
-  HOME_SECTION_LABELS,
-  groupHomeModules,
-} from "@/lib/module-registry";
+import { HOME_CATEGORY_ORDER, groupHomeModules } from "@/lib/module-registry";
 import { HomeModuleCard } from "@/components/home/home-module-card";
+import { useI18n } from "@/lib/i18n";
 import Link from "next/link";
 
 interface HomeModuleSectionsProps {
@@ -50,14 +49,26 @@ function ModuleGroup({
   modules: AppModule[];
   recentProjectId?: string | null;
 }) {
+  const { t } = useI18n();
   if (modules.length === 0) return null;
+
+  const sectionLabels: Record<HomeModuleCategory, string> = {
+    core: t.home.sectionCore,
+    tools: t.home.sectionTools,
+    help: t.home.sectionHelp,
+  };
+
+  const helpTitleMap: Record<string, string> = {
+    presentation: t.modules.presentationTitle,
+    guide: t.modules.guideTitle,
+  };
 
   if (category === "help") {
     return (
       <section className="rounded-xl border border-dashed border-[#1a5632]/15 bg-[#1a5632]/[0.025] px-4 py-3">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex flex-wrap items-center gap-3">
-            <span className="text-xs font-medium text-[#6b7c72]">{HOME_SECTION_LABELS[category]}</span>
+            <span className="text-xs font-medium text-[#6b7c72]">{sectionLabels[category]}</span>
             <span className="text-[#1a5632]/25">|</span>
             {modules.map((module, i) => (
               <span key={module.id} className="inline-flex items-center gap-3">
@@ -66,14 +77,12 @@ function ModuleGroup({
                   href={module.href}
                   className="text-xs font-medium text-[#1a5632] underline-offset-4 hover:underline"
                 >
-                  {module.title}
+                  {helpTitleMap[module.id] ?? module.title}
                 </Link>
               </span>
             ))}
           </div>
-          <span className="text-[11px] text-[#9aa8a0]">
-            从研究方向规划到八阶段科研护照（PaperPassport）的完整闭环说明
-          </span>
+          <span className="text-[11px] text-[#9aa8a0]">{t.home.helpFooterNote}</span>
         </div>
       </section>
     );
@@ -81,7 +90,7 @@ function ModuleGroup({
 
   return (
     <section>
-      <SectionHeader title={HOME_SECTION_LABELS[category]} />
+      <SectionHeader title={sectionLabels[category]} />
       <div
         className={
           category === "core"

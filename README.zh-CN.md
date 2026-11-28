@@ -10,6 +10,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-1a5632.svg)](LICENSE)
 [![CI](https://github.com/hyxhhh1013/GrainScript/actions/workflows/ci.yml/badge.svg)](https://github.com/hyxhhh1013/GrainScript/actions/workflows/ci.yml)
+[![在线文档](https://img.shields.io/badge/%E5%9C%A8%E7%BA%BF%E6%96%87%E6%A1%A3-GitHub%20Pages-1a5632.svg)](https://hyxhhh1013.github.io/GrainScript/zh/)
 [![Next.js](https://img.shields.io/badge/Next.js-16-black.svg?logo=next.js)](https://nextjs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-Strict-3178c6.svg?logo=typescript)](https://www.typescriptlang.org/)
 [![Tests](https://img.shields.io/badge/Vitest-2100%2B%20tests-6e9f18.svg?logo=vitest)](package.json)
@@ -193,8 +194,8 @@ npm run docs:api-index   # 自动刷新 docs/API_INDEX.md
 - [x] 通用 OpenAI-Compatible 模型接入（支持 OpenAI / OpenRouter / Ollama）
 - [x] 一键 Docker Compose 部署与站点品牌环境变量自定义
 - [x] 内置示例数据集与一键 `npm run seed:demo`（支持 `SEED_DEMO=1`）
-- [ ] 全界面英文国际化（`next-intl`）
-- [ ] 学科领域预设（材料 / 生物 / 计算机 / 化学 / 农学）
+- [x] 顶栏实时中/英 UI 切换（首页/登录/指南/知识库页头）与 GitHub Pages 双语文档站
+- [ ] 工作台深层面板英文覆盖与多学科领域预设
 - [ ] 社区期刊导出模板与科研绘图插件市场
 
 ---

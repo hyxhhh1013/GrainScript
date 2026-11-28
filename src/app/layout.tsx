@@ -3,6 +3,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { SiteShell } from "@/components/layout/site-shell";
 import { AuthProvider } from "@/lib/auth-context";
 import { NavigationHistoryProvider } from "@/contexts/navigation-history";
+import { I18nProvider } from "@/lib/i18n";
 import { SITE_CONFIG } from "@/lib/site-config";
 import "./globals.css";
 
@@ -36,11 +37,13 @@ export default function RootLayout({
   return (
     <html lang="zh-CN" className="antialiased">
       <body className="min-h-screen font-sans">
-        <AuthProvider>
-          <NavigationHistoryProvider>
-            <SiteShell>{children}</SiteShell>
-          </NavigationHistoryProvider>
-        </AuthProvider>
+        <I18nProvider>
+          <AuthProvider>
+            <NavigationHistoryProvider>
+              <SiteShell>{children}</SiteShell>
+            </NavigationHistoryProvider>
+          </AuthProvider>
+        </I18nProvider>
         <Toaster position="top-center" />
       </body>
     </html>

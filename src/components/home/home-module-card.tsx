@@ -1,17 +1,10 @@
+"use client";
+
 import Link from "next/link";
 import type { AppModule } from "@/contracts/modules";
 import { getModuleHref, MODULE_ICON_MAP } from "@/lib/module-registry";
+import { useI18n } from "@/lib/i18n";
 import { ChevronRight } from "lucide-react";
-
-const SHORT_TITLES: Partial<Record<string, string>> = {
-  workbench: "科研工作台",
-  "academic-paper": "AI 写作引导",
-  projects: "项目管理",
-  knowledge: "文献库",
-  plagiarism: "质量中心",
-  plot: "数据绘图",
-  "xrd-lab": "光谱分析",
-};
 
 interface HomeModuleCardProps {
   module: AppModule;
@@ -20,9 +13,25 @@ interface HomeModuleCardProps {
 }
 
 export function HomeModuleCard({ module, variant = "tool", projectId }: HomeModuleCardProps) {
+  const { t } = useI18n();
   const Icon = MODULE_ICON_MAP[module.iconKey];
   const href = getModuleHref(module, projectId);
-  const title = SHORT_TITLES[module.id] ?? module.title;
+
+  const localizedMap: Record<string, { title: string; desc?: string }> = {
+    workbench: { title: t.modules.workbenchTitle, desc: t.modules.workbenchDesc },
+    "academic-paper": { title: t.modules.academicPaperTitle, desc: t.modules.academicPaperDesc },
+    projects: { title: t.modules.projectsTitle, desc: t.modules.projectsDesc },
+    knowledge: { title: t.modules.knowledgeTitle, desc: t.modules.knowledgeDesc },
+    plagiarism: { title: t.modules.plagiarismTitle, desc: t.modules.plagiarismDesc },
+    plot: { title: t.modules.plotTitle, desc: t.modules.plotDesc },
+    "xrd-lab": { title: t.modules.xrdLabTitle, desc: t.modules.xrdLabDesc },
+    presentation: { title: t.modules.presentationTitle },
+    guide: { title: t.modules.guideTitle },
+  };
+
+  const localized = localizedMap[module.id];
+  const title = localized?.title ?? module.title;
+  const description = localized?.desc ?? module.description;
 
   if (variant === "featured") {
     return (
@@ -40,7 +49,7 @@ export function HomeModuleCard({ module, variant = "tool", projectId }: HomeModu
         <div className="relative mt-4 space-y-1.5">
           <h3 className="text-base font-semibold text-[#122820]">{title}</h3>
           <p className="line-clamp-2 min-h-[2.5rem] text-xs leading-relaxed text-[#6b7c72]">
-            {module.description}
+            {description}
           </p>
         </div>
       </Link>
@@ -61,9 +70,7 @@ export function HomeModuleCard({ module, variant = "tool", projectId }: HomeModu
         </div>
         <ChevronRight className="h-4 w-4 shrink-0 text-[#1a5632]/25 transition-transform group-hover:translate-x-0.5 group-hover:text-[#1a5632]" />
       </div>
-      <p className="mt-2.5 line-clamp-2 text-xs leading-relaxed text-[#6b7c72]">
-        {module.description}
-      </p>
+      <p className="mt-2.5 line-clamp-2 text-xs leading-relaxed text-[#6b7c72]">{description}</p>
     </Link>
   );
 }

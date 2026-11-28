@@ -93,3 +93,8 @@ docs/_pdf_export_*
 
 # bun 锁文件（项目用 npm，勿提交）
 bun.lock
+
+# VitePress docs site build output
+docs-site/node_modules/
+docs-site/.vitepress/dist/
+docs-site/.vitepress/cache/

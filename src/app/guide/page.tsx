@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { PageHeader } from "@/components/layout/page-header";
+import { useI18n } from "@/lib/i18n";
 import { siteTheme } from "@/lib/site-theme";
 import {
   AlertTriangle,
@@ -12,7 +13,6 @@ import {
   Bot,
   CheckCircle2,
   Database,
-  Download,
   Eye,
   FileText,
   FlaskConical,
@@ -29,7 +29,7 @@ interface GuideSection {
   steps: string[];
 }
 
-const sections: GuideSection[] = [
+const zhSections: GuideSection[] = [
   {
     icon: FileText,
     title: "1. 注册与登录",
@@ -99,23 +99,92 @@ const sections: GuideSection[] = [
   },
 ];
 
+const enSections: GuideSection[] = [
+  {
+    icon: FileText,
+    title: "1. Sign Up & Sign In",
+    steps: [
+      "Click 'Sign in' in the top bar (or 'Create account' on first visit) with your email and password.",
+      "Each user has isolated projects and drafts; demo deployments also support demo@grainscript.dev / demo123456.",
+    ],
+  },
+  {
+    icon: BookOpen,
+    title: "2. Create a Manuscript Project",
+    steps: [
+      "Click 'Create First Paper' / 'New', enter your working title, authors, and research mode (Review or Research).",
+      "Choose a target template (SCI, Nature, IEEE, GB/T 7713).",
+      "Open the workbench: conversational Agent on the left, live manuscript editor and preview on the right.",
+    ],
+  },
+  {
+    icon: Database,
+    title: "3. Prepare Your Literature Library",
+    steps: [
+      "Open the Knowledge Base (/knowledge) and upload relevant PDFs for your study.",
+      "For instant evaluation, run `npm run seed:demo` (or set `SEED_DEMO=1` in Docker) to preload 4 sample papers and an experimental CSV.",
+      "You can also ask the Agent to search and import relevant papers into the project reference pool.",
+      "Draft grounding quality directly reflects your indexed PDFs — focused, relevant papers yield far stronger results.",
+    ],
+  },
+  {
+    icon: Bot,
+    title: "4. Draft with the Research Agent",
+    steps: [
+      "Ask the Agent naturally: e.g., 'Draft the Introduction', 'Write Methods', or 'Audit all citations'.",
+      "The Agent writes grounded content directly into the target section with citations constrained to `[1]..[N]`.",
+      "Before drafting Results, attach your CSV/XLSX table in the Agent composer so claims stay bound to real numbers.",
+      "Every output is an editable working draft — always review numbers, citations, and scientific nuance.",
+    ],
+  },
+  {
+    icon: Paperclip,
+    title: "5. Generate Publication Figures",
+    steps: [
+      "Ask the Agent to plot bar charts, line plots, three-line tables, or mechanism diagrams from your data.",
+      "For multi-panel layout, color palettes, and high-DPI styling, open the Scientific Plotting studio (/plot).",
+    ],
+  },
+  {
+    icon: Search,
+    title: "6. Verify & Export",
+    steps: [
+      "Citations: run citation grounding — out-of-range references are stripped and flagged automatically.",
+      "Quality Center: run 4-dimension peer review and local/cross-project plagiarism checks (/plagiarism).",
+      "Export to Word, PDF, or Markdown once the pre-export citation hard gate passes.",
+    ],
+  },
+  {
+    icon: Wrench,
+    title: "7. Expert Controls (Optional)",
+    badge: { text: "Advanced", color: "bg-amber-50 text-amber-700 border-amber-200" },
+    steps: [
+      "Access manual outline tasks, the 7-step Writer → Verifier → Refiner pipeline, data panels, and XRD tools from Expert Tools.",
+      "Full-text PDF reading and selection translation are available inside the Knowledge Base reader.",
+    ],
+  },
+];
+
 export default function GuidePage() {
+  const { locale, t } = useI18n();
+  const sections = locale === "en" ? enSections : zhSections;
+
   return (
     <>
       <PageHeader
-        title="使用指南"
-        subtitle="禾书耕文 GrainScript — 从空项目到带真实引用的可编辑论文草稿"
+        title={t.guide.title}
+        subtitle={t.guide.subtitle}
         icon={BookOpen}
         actions={
           <div className="flex items-center gap-2">
             <Link href="/presentation">
               <Button variant="outline" size="sm" className="gap-1 border-[#1a5632]/20 text-xs">
-                <Eye className="h-3.5 w-3.5" /> 项目演示
+                <Eye className="h-3.5 w-3.5" /> {t.guide.viewDemo}
               </Button>
             </Link>
             <Link href="/workbench?tab=agent">
               <Button size="sm" className={`gap-1 text-xs ${siteTheme.btnPrimary}`}>
-                打开 Agent 工作台
+                {t.guide.openWorkbench}
               </Button>
             </Link>
           </div>
@@ -128,16 +197,15 @@ export default function GuidePage() {
             <FlaskConical className="h-5 w-5 text-[#1a5632]" />
           </div>
           <div>
-            <h2 className="mb-1 text-base font-bold text-[#122820]">快速上手说明</h2>
+            <h2 className="mb-1 text-base font-bold text-[#122820]">{t.guide.calloutTitle}</h2>
             <p className="text-sm leading-relaxed text-[#6b7c72]">
-              这不是通用聊天。主入口是工作台里的 <strong className="text-[#122820]">Agent</strong>
-              ：对着你的私有文献库和当前论文草稿协作，正文写进项目章节。
-              上手就四步——注册、建项目、准备文献、跟 Agent 说要写哪一节。
-              文献越相关，草稿越像样；没有数据不要硬写结果。
+              {t.guide.calloutBodyPrefix}{" "}
+              <strong className="text-[#122820]">Agent</strong>
+              {t.guide.calloutBodySuffix}
             </p>
             <p className="mt-2 flex items-start gap-1.5 text-sm text-[#6b7c72]">
               <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600" />
-              Agent 给的是可编辑草稿。引用、实验数字、是否 overclaim，投稿前必须人审。
+              {t.guide.calloutWarn}
             </p>
           </div>
         </div>
@@ -174,7 +242,7 @@ export default function GuidePage() {
 
       <div className="mt-10 rounded-2xl border border-[#1a5632]/10 bg-[#1a5632]/5 p-5 text-center">
         <p className="text-sm text-[#3d4f46]">
-          遇到问题？欢迎前往{" "}
+          {t.guide.footerPrefix}{" "}
           <a
             href="https://github.com/hyxhhh1013/GrainScript/issues"
             target="_blank"
@@ -183,27 +251,22 @@ export default function GuidePage() {
           >
             GitHub Issues
           </a>{" "}
-          反馈，或联系当前站点管理员
+          {t.guide.footerSuffix}
         </p>
         <p className="mt-2 flex flex-wrap items-center justify-center gap-3 text-xs text-[#9aa8a0]">
           <Link href="/academic-paper" className="underline underline-offset-2 hover:text-[#1a5632]">
-            选已有项目进 Agent
+            {t.guide.linkAgent}
           </Link>
           <span>·</span>
           <Link href="/knowledge" className="underline underline-offset-2 hover:text-[#1a5632]">
-            知识库
+            {t.guide.linkKnowledge}
           </Link>
           <span>·</span>
           <span className="inline-flex items-center gap-1">
             <BarChart3 className="h-3 w-3" />
             <Link href="/plot" className="underline underline-offset-2 hover:text-[#1a5632]">
-              配图坞
+              {t.guide.linkPlot}
             </Link>
-          </span>
-          <span>·</span>
-          <span className="inline-flex items-center gap-1">
-            <Download className="h-3 w-3" />
-            导出在工作台工具栏
           </span>
         </p>
       </div>

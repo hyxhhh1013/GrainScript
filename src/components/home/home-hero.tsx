@@ -19,11 +19,21 @@ import { searchKnowledge } from "@/services/knowledge";
 import type { ProjectListItem } from "@/services/project";
 import { CreateProjectWizard } from "@/components/shared/create-project-wizard";
 import { ProjectModeBadge } from "@/components/shared/project-mode-badge";
+import { useI18n, type I18nDictionary, type Locale } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
-function formatRelativeTime(timestamp: number): string {
+function formatRelativeTime(timestamp: number, locale: Locale): string {
   const diffMs = Date.now() - timestamp;
   const minutes = Math.floor(diffMs / 60_000);
+  if (locale === "en") {
+    if (minutes < 1) return "Just now";
+    if (minutes < 60) return `${minutes}m ago`;
+    const hours = Math.floor(minutes / 60);
+    if (hours < 24) return `${hours}h ago`;
+    const days = Math.floor(hours / 24);
+    if (days < 7) return `${days}d ago`;
+    return new Date(timestamp).toLocaleDateString("en-US");
+  }
   if (minutes < 1) return "刚刚";
   if (minutes < 60) return `${minutes} 分钟前`;
   const hours = Math.floor(minutes / 60);
@@ -33,11 +43,17 @@ function formatRelativeTime(timestamp: number): string {
   return new Date(timestamp).toLocaleDateString("zh-CN");
 }
 
-function getProjectStatus(progress: number): { label: string; color: string; bg: string } {
-  if (progress === 0) return { label: "草稿", color: "text-[#6b7c72]", bg: "bg-[#6b7c72]/8" };
-  if (progress < 50) return { label: "写作中", color: "text-blue-600", bg: "bg-blue-50" };
-  if (progress < 90) return { label: "修改中", color: "text-amber-600", bg: "bg-amber-50" };
-  return { label: "已完成", color: "text-[#1a5632]", bg: "bg-[#1a5632]/8" };
+function getProjectStatus(
+  progress: number,
+  t: I18nDictionary,
+): { label: string; color: string; bg: string } {
+  if (progress === 0)
+    return { label: t.home.statusDraft, color: "text-[#6b7c72]", bg: "bg-[#6b7c72]/8" };
+  if (progress < 50)
+    return { label: t.home.statusWriting, color: "text-blue-600", bg: "bg-blue-50" };
+  if (progress < 90)
+    return { label: t.home.statusRevising, color: "text-amber-600", bg: "bg-amber-50" };
+  return { label: t.home.statusDone, color: "text-[#1a5632]", bg: "bg-[#1a5632]/8" };
 }
 
 interface HomeHeroProps {
@@ -49,14 +65,9 @@ interface KnowledgeStats {
   categories: number;
 }
 
-const LAB_CAPABILITIES = [
-  "私有 RAG 文献语义接地",
-  "引用越界与错引硬门禁",
-  "GB/T 7713 与 SCI 双轨导出",
-] as const;
-
 export function HomeHero({ projects }: HomeHeroProps) {
   const router = useRouter();
+  const { locale, t } = useI18n();
   const [stats, setStats] = useState<KnowledgeStats | null>(null);
   const [createOpen, setCreateOpen] = useState(false);
 
@@ -68,7 +79,8 @@ export function HomeHero({ projects }: HomeHeroProps) {
   const otherProjects = projects.slice(1, 5);
   const projectCount = projects.length;
   const lastActivity =
-    recentProject && relativeReady ? formatRelativeTime(recentProject.lastUpdated) : null;
+    recentProject && relativeReady ? formatRelativeTime(recentProject.lastUpdated, locale) : null;
+  const baselineCapabilities = [t.home.cap1, t.home.cap2, t.home.cap3] as const;
 
   useEffect(() => {
     let cancelled = false;
@@ -95,13 +107,13 @@ export function HomeHero({ projects }: HomeHeroProps) {
     <section className="relative">
       <div className="mb-8 space-y-3">
         <p className="text-xs font-medium uppercase tracking-[0.22em] text-[#1a5632]/60">
-          Evidence-Grounded Academic Writing
+          {t.home.eyebrow}
         </p>
         <h1 className="max-w-2xl text-3xl font-semibold leading-[1.15] tracking-tight text-[#122820] sm:text-4xl">
-          {recentProject ? "回到你的论文工作台" : "在私有文献库里，把论文写得更稳"}
+          {recentProject ? t.home.heroReturning : t.home.heroFresh}
         </h1>
         <p className="max-w-xl text-[15px] leading-relaxed text-[#5c6b63]">
-          本地混合 RAG · 多代理核查 · 引用越界硬门禁 · GB/T 7713 与 SCI 双轨排版，面向全学科科研写作。
+          {t.home.heroDesc}
         </p>
       </div>
 
@@ -120,10 +132,10 @@ export function HomeHero({ projects }: HomeHeroProps) {
                 <div className="mt-1 h-12 w-1 shrink-0 rounded-full bg-gradient-to-b from-[#1a5632] to-[#2d7a4f]" />
                 <div className="min-w-0 flex-1 space-y-1">
                   <div className="flex items-center gap-2">
-                    <p className="text-xs font-medium text-[#1a5632]">最近编辑</p>
+                    <p className="text-xs font-medium text-[#1a5632]">{t.home.recentEdit}</p>
                     <ProjectModeBadge mode={recentProject.mode} />
                     {(() => {
-                      const status = getProjectStatus(recentProject.progress);
+                      const status = getProjectStatus(recentProject.progress, t);
                       return (
                         <span className={`inline-flex items-center rounded-full px-1.5 py-0.5 text-[10px] font-medium ${status.color} ${status.bg}`}>
                           {status.label} {recentProject.progress}%
@@ -132,11 +144,11 @@ export function HomeHero({ projects }: HomeHeroProps) {
                     })()}
                   </div>
                   <p className="truncate text-xl font-semibold text-[#122820]">
-                    {recentProject.title || "未命名论文"}
+                    {recentProject.title || t.home.untitledPaper}
                   </p>
                   <p className="text-sm text-[#6b7c72]">
                     {lastActivity}
-                    {projectCount > 1 ? ` · ${projectCount} 个项目进行中` : ""}
+                    {projectCount > 1 ? ` · ${projectCount} ${t.home.projectsInProgress}` : ""}
                   </p>
                   {/* 进度条 */}
                   <div className="flex items-center gap-2 pt-1">
@@ -147,7 +159,7 @@ export function HomeHero({ projects }: HomeHeroProps) {
                       />
                     </div>
                     <span className="text-[11px] text-[#9aa8a0] tabular-nums">
-                      {recentProject.filledCount}/{recentProject.sectionCount} 章节
+                      {recentProject.filledCount}/{recentProject.sectionCount} {t.home.sectionsUnit}
                     </span>
                   </div>
                 </div>
@@ -161,7 +173,7 @@ export function HomeHero({ projects }: HomeHeroProps) {
                     "h-10 rounded-full bg-[#1a5632] px-5 text-white shadow-sm shadow-[#1a5632]/25 hover:bg-[#144a2a]",
                   )}
                 >
-                  继续写作
+                  {t.home.continueWriting}
                   <ArrowRight className="ml-1 h-4 w-4" />
                 </Link>
                 <Link
@@ -172,7 +184,7 @@ export function HomeHero({ projects }: HomeHeroProps) {
                   )}
                 >
                   <Bot className="mr-1.5 h-4 w-4" />
-                  Agent 协作
+                  {t.home.agentCollab}
                 </Link>
                 <Button
                   variant="outline"
@@ -181,7 +193,7 @@ export function HomeHero({ projects }: HomeHeroProps) {
                   onClick={() => setCreateOpen(true)}
                 >
                   <FolderPlus className="mr-1.5 h-4 w-4" />
-                  新建
+                  {t.home.newProject}
                 </Button>
                 {projectCount > 1 && (
                   <Link
@@ -191,7 +203,7 @@ export function HomeHero({ projects }: HomeHeroProps) {
                       "h-10 rounded-full text-[#5c6b63]",
                     )}
                   >
-                    全部项目 ({projectCount})
+                    {t.home.allProjects} ({projectCount})
                     <ChevronRight className="ml-0.5 h-4 w-4" />
                   </Link>
                 )}
@@ -200,11 +212,11 @@ export function HomeHero({ projects }: HomeHeroProps) {
               {otherProjects.length > 0 && (
                 <div className="border-t border-[#1a5632]/8 pt-4">
                   <p className="mb-2.5 text-[11px] font-medium uppercase tracking-[0.18em] text-[#1a5632]/50">
-                    其他项目
+                    {t.home.otherProjects}
                   </p>
                   <ul className="space-y-1">
                     {otherProjects.map((project) => {
-                      const status = getProjectStatus(project.progress);
+                      const status = getProjectStatus(project.progress, t);
                       return (
                         <li key={project.id}>
                           <Link
@@ -213,7 +225,7 @@ export function HomeHero({ projects }: HomeHeroProps) {
                           >
                             <FileText className="h-3.5 w-3.5 shrink-0 text-[#1a5632]/40 group-hover:text-[#1a5632]" />
                             <span className="min-w-0 flex-1 truncate text-sm text-[#3d4f46] group-hover:text-[#122820]">
-                              {project.title || "未命名论文"}
+                              {project.title || t.home.untitledPaper}
                             </span>
                             <ProjectModeBadge mode={project.mode} />
                             {/* 进度条 */}
@@ -247,26 +259,14 @@ export function HomeHero({ projects }: HomeHeroProps) {
             <div className="relative flex h-full flex-col justify-between gap-6">
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
-                  <p className="text-xs font-medium text-[#1a5632]">快速开始三步闭环</p>
-                  <span className="text-[11px] text-[#9aa8a0]">支持综述与创新型研究论文</span>
+                  <p className="text-xs font-medium text-[#1a5632]">{t.home.quickStartTitle}</p>
+                  <span className="text-[11px] text-[#9aa8a0]">{t.home.quickStartSub}</span>
                 </div>
                 <div className="grid gap-3 sm:grid-cols-3">
                   {[
-                    {
-                      step: "01",
-                      title: "选择类型与方向",
-                      sub: "从方向路线图桥接或直接创建综述/研究论文，自动初始化科研护照",
-                    },
-                    {
-                      step: "02",
-                      title: "导入文献与数据",
-                      sub: "关联私有 PDF 文献库与实验数据资产，建立可溯源的语义证据链",
-                    },
-                    {
-                      step: "03",
-                      title: "Agent 协同写作",
-                      sub: "大纲确认、数据分析出图、分节撰写与引用越界硬门禁一站式推进",
-                    },
+                    { step: "01", title: t.home.step01Title, sub: t.home.step01Sub },
+                    { step: "02", title: t.home.step02Title, sub: t.home.step02Sub },
+                    { step: "03", title: t.home.step03Title, sub: t.home.step03Sub },
                   ].map((item) => (
                     <div
                       key={item.step}
@@ -290,7 +290,7 @@ export function HomeHero({ projects }: HomeHeroProps) {
                     onClick={() => setCreateOpen(true)}
                   >
                     <FolderPlus className="mr-1.5 h-4 w-4" />
-                    新建第一篇论文
+                    {t.home.createFirstPaper}
                   </Button>
                   <Link
                     href="/knowledge"
@@ -300,7 +300,7 @@ export function HomeHero({ projects }: HomeHeroProps) {
                     )}
                   >
                     <Database className="mr-1.5 h-4 w-4" />
-                    浏览文献库
+                    {t.home.browseLibrary}
                   </Link>
                   <Link
                     href="/guide"
@@ -309,7 +309,7 @@ export function HomeHero({ projects }: HomeHeroProps) {
                       "h-10 rounded-full text-[#5c6b63] hover:text-[#1a5632]",
                     )}
                   >
-                    阅读使用指南
+                    {t.home.readGuide}
                   </Link>
                 </div>
               </div>
@@ -322,40 +322,26 @@ export function HomeHero({ projects }: HomeHeroProps) {
             <div className="flex items-center gap-1.5">
               <Sparkles className="h-3 w-3 text-emerald-200/70" />
               <p className="text-[10px] font-medium uppercase tracking-[0.2em] text-white/50">
-                Workspace Overview
+                {t.home.overviewEyebrow}
               </p>
             </div>
-            <p className="mt-2 text-sm font-medium leading-snug text-white/90">工作台概览</p>
+            <p className="mt-2 text-sm font-medium leading-snug text-white/90">
+              {t.home.overviewTitle}
+            </p>
 
             <div className="mt-5 grid grid-cols-2 gap-3">
-              <StatTile
-                icon={FileText}
-                value={projectCount}
-                label="论文项目"
-              />
-              <StatTile
-                icon={Database}
-                value={stats?.total}
-                label="知识库文献"
-              />
-              <StatTile
-                icon={Layers}
-                value={stats?.categories}
-                label="文献分类"
-              />
-              <StatTile
-                value={lastActivity ?? "—"}
-                label="最近活动"
-                small
-              />
+              <StatTile icon={FileText} value={projectCount} label={t.home.statProjects} />
+              <StatTile icon={Database} value={stats?.total} label={t.home.statPapers} />
+              <StatTile icon={Layers} value={stats?.categories} label={t.home.statCategories} />
+              <StatTile value={lastActivity ?? "—"} label={t.home.statLastActivity} small />
             </div>
 
             <div className="mt-5 space-y-2 border-t border-white/10 pt-4">
               <p className="text-[10px] font-medium uppercase tracking-[0.16em] text-white/45">
-                质量与排版基线
+                {t.home.baselineTitle}
               </p>
               <ul className="space-y-1.5">
-                {LAB_CAPABILITIES.map((item) => (
+                {baselineCapabilities.map((item) => (
                   <li key={item} className="flex items-center gap-2 text-xs text-white/80">
                     <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-300/80" />
                     <span>{item}</span>

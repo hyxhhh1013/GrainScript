@@ -119,7 +119,7 @@ export const APP_MODULES: AppModule[] = [
   {
     id: "guide",
     title: "使用指南",
-    description: "写给实验室同学的快速上手指南，包含每一步的详细操作说明",
+    description: "快速上手指南，包含注册、文献导入、Agent 协作写作到导出的完整步骤",
     href: "/guide",
     flag: null,
     placement: ["home"],

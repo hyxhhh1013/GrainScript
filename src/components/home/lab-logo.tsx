@@ -1,8 +1,11 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
 import { BookOpenCheck } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { SITE_CONFIG } from "@/lib/site-config";
+import { useI18n } from "@/lib/i18n";
 
 interface LabLogoProps {
   size?: "sm" | "md" | "lg";
@@ -18,6 +21,9 @@ const sizes = {
 
 export function LabLogo({ size = "md", showText = true, className }: LabLogoProps) {
   const s = sizes[size];
+  const { locale, t } = useI18n();
+  const hasCustomOrg = Boolean(process.env.NEXT_PUBLIC_ORG_NAME?.trim());
+  const subtitle = hasCustomOrg ? SITE_CONFIG.orgName : t.brand.orgName;
 
   const content = (
     <div className={cn("flex items-center gap-3", className)}>
@@ -41,14 +47,18 @@ export function LabLogo({ size = "md", showText = true, className }: LabLogoProp
       {showText && (
         <div className="min-w-0 leading-tight">
           <p className={cn("font-semibold tracking-tight text-[#1a3d2e]", s.title)}>
-            {SITE_CONFIG.siteName}{" "}
-            <span className="font-mono text-[0.85em] font-medium tracking-wide text-[#1a5632]/75">
-              {SITE_CONFIG.englishName}
-            </span>
+            {locale === "en" ? (
+              SITE_CONFIG.englishName
+            ) : (
+              <>
+                {SITE_CONFIG.siteName}{" "}
+                <span className="font-mono text-[0.85em] font-medium tracking-wide text-[#1a5632]/75">
+                  {SITE_CONFIG.englishName}
+                </span>
+              </>
+            )}
           </p>
-          <p className={cn("mt-0.5 text-[#5c6b63]", s.sub)}>
-            {SITE_CONFIG.orgName}
-          </p>
+          <p className={cn("mt-0.5 text-[#5c6b63]", s.sub)}>{subtitle}</p>
         </div>
       )}
     </div>
