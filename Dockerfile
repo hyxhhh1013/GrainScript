@@ -1,7 +1,7 @@
 # ==============================================================================
 # GrainScript — Multi-stage Production Dockerfile (Next.js Standalone + Python)
 # ==============================================================================
-FROM node:20-bookworm-slim AS deps
+FROM node:22-bookworm-slim AS deps
 WORKDIR /app
 
 RUN apt-get update && apt-get install -y --no-install-recommends openssl ca-certificates \
@@ -12,7 +12,7 @@ COPY prisma ./prisma
 RUN npm ci --legacy-peer-deps
 
 # ---- Build Stage ----
-FROM node:20-bookworm-slim AS builder
+FROM node:22-bookworm-slim AS builder
 WORKDIR /app
 
 COPY --from=deps /app/node_modules ./node_modules
@@ -35,7 +35,7 @@ ENV NEXT_PUBLIC_AGENT_ENABLED=$NEXT_PUBLIC_AGENT_ENABLED \
 RUN npx prisma generate && npm run build
 
 # ---- Runtime Stage ----
-FROM node:20-bookworm-slim AS runner
+FROM node:22-bookworm-slim AS runner
 WORKDIR /app
 
 ENV NODE_ENV=production \
