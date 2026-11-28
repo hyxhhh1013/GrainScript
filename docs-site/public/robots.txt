@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://hyxhhh1013.github.io/GrainScript/sitemap.xml
