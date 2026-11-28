@@ -63,7 +63,7 @@ export const APP_MODULES: AppModule[] = [
   {
     id: "knowledge",
     title: "文献库管理",
-    description: "管理实验室私有文献，支持 PDF 查看、语义检索与 AI 划词翻译",
+    description: "管理私有 PDF 文献库，支持原文阅读、混合语义检索与 AI 划词翻译",
     href: "/knowledge",
     flag: "KNOWLEDGE",
     placement: ["home"],

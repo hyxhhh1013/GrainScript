@@ -51,8 +51,8 @@ const sections: GuideSection[] = [
     icon: Database,
     title: "3. 准备文献",
     steps: [
-      "顶栏进「知识库」，上传你课题相关的 PDF（越相关越好，不必一次堆 50 篇）",
-      "实验室已有分类（热化学 / 碳材料等）可直接检索，不必重复上传",
+      "前往「知识库」（/knowledge）上传课题相关的 PDF（越相关越好，不必一次堆 50 篇）",
+      "首次体验可运行 npm run seed:demo（或 Docker 设置 SEED_DEMO=1）导入内置示例文献与实验表",
       "也可以在 Agent 里说「检索并导入相关文献」，确认后再勾选入库",
       "文献质量直接决定草稿水平；没有相关 PDF，生成内容会空、会飘",
     ],
@@ -92,7 +92,7 @@ const sections: GuideSection[] = [
     title: "7. 专家工具（可选，不是上手必经）",
     badge: { text: "进阶", color: "bg-amber-50 text-amber-700 border-amber-200" },
     steps: [
-      "左侧「专家工具」里才有：论证提纲、协作扩写（旧 7 步管道）、数据面板、XRD",
+      "左侧「专家工具」里才有：论证提纲、协作扩写（7 步核查管道）、数据面板、XRD",
       "新人不必先点提纲再扩写；那些是熟悉流程后的人控入口",
       "文献精读、划词翻译仍在知识库阅读器",
     ],
@@ -104,7 +104,7 @@ export default function GuidePage() {
     <>
       <PageHeader
         title="使用指南"
-        subtitle="禾书耕文 — 实验室同学从空项目写到可改草稿"
+        subtitle="禾书耕文 GrainScript — 从空项目到带真实引用的可编辑论文草稿"
         icon={BookOpen}
         actions={
           <div className="flex items-center gap-2">
@@ -128,10 +128,10 @@ export default function GuidePage() {
             <FlaskConical className="h-5 w-5 text-[#1a5632]" />
           </div>
           <div>
-            <h2 className="mb-1 text-base font-bold text-[#122820]">写给实验室的同学</h2>
+            <h2 className="mb-1 text-base font-bold text-[#122820]">快速上手说明</h2>
             <p className="text-sm leading-relaxed text-[#6b7c72]">
               这不是通用聊天。主入口是工作台里的 <strong className="text-[#122820]">Agent</strong>
-              ：对着实验室文献库和你这篇稿说话，正文写进项目章节。
+              ：对着你的私有文献库和当前论文草稿协作，正文写进项目章节。
               上手就四步——注册、建项目、准备文献、跟 Agent 说要写哪一节。
               文献越相关，草稿越像样；没有数据不要硬写结果。
             </p>
@@ -174,7 +174,16 @@ export default function GuidePage() {
 
       <div className="mt-10 rounded-2xl border border-[#1a5632]/10 bg-[#1a5632]/5 p-5 text-center">
         <p className="text-sm text-[#3d4f46]">
-          遇到问题？欢迎前往 GitHub Issues 反馈，或联系当前站点管理员
+          遇到问题？欢迎前往{" "}
+          <a
+            href="https://github.com/hyxhhh1013/GrainScript/issues"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-medium text-[#1a5632] underline underline-offset-2 hover:text-[#144a2a]"
+          >
+            GitHub Issues
+          </a>{" "}
+          反馈，或联系当前站点管理员
         </p>
         <p className="mt-2 flex flex-wrap items-center justify-center gap-3 text-xs text-[#9aa8a0]">
           <Link href="/academic-paper" className="underline underline-offset-2 hover:text-[#1a5632]">

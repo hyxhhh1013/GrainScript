@@ -34,7 +34,7 @@ export function WhyTwoModels() {
           <PenTool className="w-8 h-8 text-blue-400/50 mx-auto" />
           <div>
             <p className="text-xl font-bold text-white">Writer</p>
-            <p className="text-[10px] text-blue-400/30 font-mono tracking-wider mt-0.5">DeepSeek</p>
+            <p className="text-[10px] text-blue-400/50 font-mono tracking-wider mt-0.5">DeepSeek / OpenAI / Ollama</p>
           </div>
           <p className="text-xs text-white/35 font-light leading-relaxed">
             写作能力强<br />成本低，适合长篇生成<br />按 IMRAD 结构逐节起草
@@ -51,7 +51,7 @@ export function WhyTwoModels() {
           <ShieldCheck className="w-8 h-8 text-emerald-400/50 mx-auto" />
           <div>
             <p className="text-xl font-bold text-white">Verifier</p>
-            <p className="text-[10px] text-emerald-400/30 font-mono tracking-wider mt-0.5">智谱 GLM-4</p>
+            <p className="text-[10px] text-emerald-400/50 font-mono tracking-wider mt-0.5">独立核查模型 · 任意兼容端点</p>
           </div>
           <p className="text-xs text-white/35 font-light leading-relaxed">
             独立模型，不同架构<br />拿到原文逐条比对<br />杜绝"自己审自己"

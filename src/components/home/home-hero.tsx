@@ -95,13 +95,13 @@ export function HomeHero({ projects }: HomeHeroProps) {
     <section className="relative">
       <div className="mb-8 space-y-3">
         <p className="text-xs font-medium uppercase tracking-[0.22em] text-[#1a5632]/60">
-          Agricultural AI Writing
+          Evidence-Grounded Academic Writing
         </p>
         <h1 className="max-w-2xl text-3xl font-semibold leading-[1.15] tracking-tight text-[#122820] sm:text-4xl">
-          {recentProject ? "回到你的论文工作台" : "在实验室文献库里，把论文写得更稳"}
+          {recentProject ? "回到你的论文工作台" : "在私有文献库里，把论文写得更稳"}
         </h1>
         <p className="max-w-xl text-[15px] leading-relaxed text-[#5c6b63]">
-          私有 RAG · 引用核实 · GB/T 7713 与 SCI 双轨排版，专为农业科研写作设计。
+          本地混合 RAG · 多代理核查 · 引用越界硬门禁 · GB/T 7713 与 SCI 双轨排版，面向全学科科研写作。
         </p>
       </div>
 
@@ -322,10 +322,10 @@ export function HomeHero({ projects }: HomeHeroProps) {
             <div className="flex items-center gap-1.5">
               <Sparkles className="h-3 w-3 text-emerald-200/70" />
               <p className="text-[10px] font-medium uppercase tracking-[0.2em] text-white/50">
-                Lab Overview
+                Workspace Overview
               </p>
             </div>
-            <p className="mt-2 text-sm font-medium leading-snug text-white/90">实验室概览</p>
+            <p className="mt-2 text-sm font-medium leading-snug text-white/90">工作台概览</p>
 
             <div className="mt-5 grid grid-cols-2 gap-3">
               <StatTile

@@ -48,7 +48,7 @@ function T({
   return (
     <motion.h2
       {...fade(delay)}
-      className={`${s} font-black leading-[1.1] tracking-tight text-white text-center max-w-5xl`}
+      className={`${s} font-black leading-[1.1] tracking-tight text-white text-center text-balance max-w-5xl`}
     >
       {children}
     </motion.h2>
@@ -320,7 +320,7 @@ export const slides: (SlideContent & { act: Act })[] = [
             <EmR>实则编造</EmR>
           </motion.p>
           <N delay={0.3}>格式完美 · DOI 齐全 · 却查无此文</N>
-          <X delay={0.6}>点击右侧互动卡片，体验引用核查机制</X>
+          <X delay={0.6}>点击互动卡片，体验引用核查机制</X>
         </div>
         <motion.div {...fade(0.4)} className="flex-1 w-full max-w-md">
           <FakeReferencesDemo mode="manual" />
@@ -423,24 +423,23 @@ export const slides: (SlideContent & { act: Act })[] = [
     content: (
       <div className="flex flex-col items-center justify-center gap-8 w-full max-w-5xl">
         <T size="7xl">Writer → Verifier → Refiner</T>
-        <motion.div {...fade(0.3)} className="w-full max-w-2xl scale-90 origin-center">
+        <motion.div {...fade(0.3)} className="w-full max-w-2xl">
           <WhyTwoModels />
         </motion.div>
-        <R delay={0.6} gap="gap-10 md:gap-14">
+        <R delay={0.6} gap="gap-8 md:gap-12">
           {[
-            { t: "Writer", w: "DeepSeek / OpenAI / Ollama", d: "按 IMRAD 结构流式撰写初稿", I: PenTool },
-            { t: "Verifier", w: "独立核查模型", d: "对照文献原文与实验数据逐条核验", I: ShieldCheck },
-            { t: "Refiner", w: "主编级修订", d: "按核查清单定向修正，保留核心论点", I: Wrench },
+            { t: "1. 起草 (Writer)", d: "按 IMRAD 结构流式撰写初稿", I: PenTool },
+            { t: "2. 独立核查 (Verifier)", d: "对照文献原文与实验数据逐条核验", I: ShieldCheck },
+            { t: "3. 定向修订 (Refiner)", d: "按核查清单精准修正，保留核心论点", I: Wrench },
           ].map((x, i) => (
-            <C key={i} delay={0.8 + i * 0.15}>
-              <x.I className="w-7 h-7 text-emerald-400/50" />
-              <p className="text-xl font-bold text-white mt-2">{x.t}</p>
-              <p className="text-[10px] text-emerald-400/45 font-mono tracking-wider">{x.w}</p>
-              <p className="text-xs text-white/40 font-light mt-1 max-w-[200px]">{x.d}</p>
+            <C key={i} delay={0.8 + i * 0.12}>
+              <x.I className="w-6 h-6 text-emerald-400/60" />
+              <p className="text-base font-bold text-white mt-1">{x.t}</p>
+              <p className="text-xs text-white/45 font-light max-w-[200px]">{x.d}</p>
             </C>
           ))}
         </R>
-        <N delay={1.4}>支持任意 OpenAI-Compatible 端点 · 不同角色可绑定不同模型交叉核查</N>
+        <N delay={1.3}>支持任意 OpenAI-Compatible 端点 · 不同角色可绑定不同模型交叉核查</N>
       </div>
     ),
   },
@@ -598,7 +597,7 @@ export const slides: (SlideContent & { act: Act })[] = [
         <T size="7xl">
           立即体验<Em>科研工作台</Em>
         </T>
-        <P delay={0.3}>上传本地 PDF 与实验表格，亲自体验 7 步证据驱动写作管道</P>
+        <P delay={0.3}>上传本地 PDF 与实验表格，体验 Agent 协作与 7 步证据驱动写作管道</P>
         <motion.div {...fade(0.6)} className="flex flex-wrap items-center justify-center gap-4">
           <Link
             href="/workbench"

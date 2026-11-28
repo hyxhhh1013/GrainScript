@@ -45,15 +45,15 @@ function PresentationDeck() {
   const s = deck[i];
 
   return (
-    <div className="h-screen w-screen flex flex-col overflow-hidden text-white">
-      {/* 色底 + 光斑 — 直接放外层，不用负 z-index */}
-      <AnimatePresence mode="wait">
+    <div className="h-screen w-screen flex flex-col overflow-hidden bg-[#0a0f0d] text-white">
+      {/* 持久化深底色 + 叠加平滑过渡，避免翻页时闪白/发灰 */}
+      <AnimatePresence initial={false}>
         <motion.div key={`bg-${s.act}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-          transition={{ duration: 0.7 }} className="fixed inset-0" style={{ background: bgMap[s.act].color }} />
+          transition={{ duration: 0.55 }} className="fixed inset-0" style={{ background: bgMap[s.act].color }} />
       </AnimatePresence>
-      <AnimatePresence mode="wait">
+      <AnimatePresence initial={false}>
         <motion.div key={`glow-${s.act}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-          transition={{ duration: 0.8 }} className="fixed inset-0 pointer-events-none" style={{ background: bgMap[s.act].glow }} />
+          transition={{ duration: 0.65 }} className="fixed inset-0 pointer-events-none" style={{ background: bgMap[s.act].glow }} />
       </AnimatePresence>
 
       {/* 网点纹理 */}

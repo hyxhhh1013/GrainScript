@@ -11,7 +11,7 @@ export function ProblemSolutionDemo() {
 
   const items = [
     { problem: "引用虚构", desc: "AI 编造不存在的论文", solution: "RAG 知识库", solDesc: "只引用真实文献" },
-    { problem: "不懂领域", desc: "通用 AI 不了解农业规范", solution: "领域 Prompt", solDesc: "8 个深度定制文件" },
+    { problem: "违背规范", desc: "通用 AI 易夸大与错写规范", solution: "科研 Prompt", solDesc: "模块化写作与审稿铁律" },
     { problem: "机械劳动", desc: "排版、核对、格式化", solution: "多 Agent", solDesc: "写→审→改自动管道" },
   ];
 

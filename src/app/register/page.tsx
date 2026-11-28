@@ -11,6 +11,7 @@ import { toast } from "sonner";
 import { useAuth } from "@/lib/auth-context";
 import { register as authRegister } from "@/services/auth";
 import { getErrorMessage } from "@/lib/error-utils";
+import { SITE_CONFIG } from "@/lib/site-config";
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -43,11 +44,13 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#faf9f6] px-4">
-      <div className="w-full max-w-sm space-y-6">
+    <div className="flex min-h-[calc(100vh-5rem)] items-center justify-center bg-[#faf9f6] px-4 py-12">
+      <div className="w-full max-w-sm space-y-6 rounded-2xl border border-[#1a5632]/12 bg-white p-7 shadow-sm">
         <div className="text-center">
           <h1 className="text-xl font-semibold text-[#122820]">注册账号</h1>
-          <p className="mt-1 text-sm text-[#6b7c72]">禾书耕文 · GrainScript</p>
+          <p className="mt-1 text-sm text-[#6b7c72]">
+            {SITE_CONFIG.siteName} · {SITE_CONFIG.englishName}
+          </p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
