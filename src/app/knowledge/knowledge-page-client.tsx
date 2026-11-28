@@ -30,7 +30,7 @@ export default function KnowledgePageClient() {
     <>
       <PageHeader
         title="知识库管理"
-        subtitle="集成检索与分类功能，支持高效管理海量实验室私有文献"
+        subtitle="集成混合检索与分类管理，支持高效组织私有 PDF 文献库"
         icon={Database}
         className="mb-5"
         actions={

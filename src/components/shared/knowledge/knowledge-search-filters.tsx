@@ -31,8 +31,8 @@ interface KnowledgeSearchFiltersProps {
 export function KnowledgeSearchFilters({ kb }: KnowledgeSearchFiltersProps) {
   return (
     <div className="space-y-3">
-      <div className="flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
-        <div className="flex flex-1 flex-wrap sm:flex-nowrap items-center gap-2">
+      <div className="flex flex-col xl:flex-row xl:flex-wrap gap-3 items-stretch xl:items-center justify-between">
+        <div className="flex flex-1 flex-wrap items-center gap-2 min-w-0">
           <div className="relative flex-1 min-w-[220px]">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
@@ -109,7 +109,7 @@ export function KnowledgeSearchFilters({ kb }: KnowledgeSearchFiltersProps) {
           )}
         </div>
 
-        <div className="flex items-center justify-between md:justify-end gap-2 text-xs text-muted-foreground whitespace-nowrap shrink-0">
+        <div className="flex flex-wrap items-center justify-between xl:justify-end gap-2 text-xs text-muted-foreground whitespace-nowrap shrink-0">
           {kb.selectAllPages ? (
             <Button variant="ghost" size="sm" className="text-xs h-8 gap-1.5" onClick={kb.toggleSelectAll}>
               <CheckSquare className="h-3.5 w-3.5" /> 取消全选（{kb.totalFiles} 篇）

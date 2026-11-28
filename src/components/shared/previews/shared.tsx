@@ -187,10 +187,22 @@ export const CompactMarkdown = ({ content, onCiteClick }: { content: string; onC
   );
 };
 
-/** 简单清理：去掉 .pdf 后缀、替换下划线/连字符为空格 */
+/**
+ * 清理未命中书目格式化接口时的参考文献回退显示：
+ * - 若为裸文件名（如 `Author_2020_Title.pdf`），去掉 .pdf 并把下划线/连字符替换为空格；
+ * - 若已是完整格式化参考文献（含 DOI / 期刊标识 / 空格等），保留 DOI 与页码中的连字符不被破坏。
+ */
 function cleanRefFilename(raw: string): string {
-  return raw
-    .replace(/^\[\d+\]\s*/, "")
+  const stripped = raw.replace(/^\[\d+\]\s*/, "").trim();
+  const looksLikeBareFilename =
+    /\.pdf$/i.test(stripped) ||
+    (!/\s/.test(stripped) && !/doi:|10\.\d{4,9}\/|\[[JMDCPSR]\]/i.test(stripped));
+
+  if (!looksLikeBareFilename) {
+    return stripped.replace(/\s+/g, " ");
+  }
+
+  return stripped
     .replace(/\.pdf$/i, "")
     .replace(/[_-]/g, " ")
     .replace(/\s+/g, " ")
