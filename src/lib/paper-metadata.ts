@@ -1,0 +1,30 @@
+﻿import type { ProjectData } from "@/contracts/project";
+
+type KeywordLanguage = "zh" | "en";
+
+const DEFAULT_KEYWORDS: Record<KeywordLanguage, string[]> = {
+  zh: ["待补充关键词"],
+  en: ["Keywords to be added"],
+};
+
+const splitMetadataList = (value: string): string[] =>
+  value
+    .split(/[;；,，、\n]+/)
+    .map((item) => item.trim())
+    .filter(Boolean);
+
+export const getKeywordItems = (project: ProjectData, language: KeywordLanguage): string[] => {
+  const explicitKeywords = splitMetadataList(project.keywords || "");
+  if (explicitKeywords.length > 0) return explicitKeywords;
+
+  const directionKeywords = splitMetadataList(project.researchDirection || "");
+  if (directionKeywords.length > 0) return directionKeywords.slice(0, 6);
+
+  return DEFAULT_KEYWORDS[language];
+};
+
+export const formatKeywords = (project: ProjectData, language: KeywordLanguage): string =>
+  getKeywordItems(project, language).join(language === "zh" ? "；" : ", ");
+
+export const formatClassification = (project: ProjectData): string =>
+  (project.classification || "").trim();

@@ -1,0 +1,8 @@
+sh scripts/doc-sync-check.sh
+
+npm run typecheck
+npx lint-staged
+
+if git diff --cached --name-only | grep -qE '^src/(lib/(agent|eval|quality-eval)|contracts/agent)'; then
+  npm run eval
+fi

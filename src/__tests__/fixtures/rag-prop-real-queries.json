@@ -1,0 +1,239 @@
+[
+  {
+    "query": "不同类型重加工合成聚合物共热解过程中热解气中氢气相对含量升高，可作为清洁燃料。",
+    "title": "重加工合成聚合物共热解特性研究",
+    "section": "results",
+    "expectSources": ["1-2020-罗伟-不同类型重加工合成聚合物的共热解特性.pdf"],
+    "note": "热化学真实题 1"
+  },
+  {
+    "query": "中草药渣与聚丙烯在 Ni、Fe、Co 和 Cu/AC 催化剂上共热解可联产碳纳米材料、液体油和富氢热解气。",
+    "title": "中草药渣与聚丙烯催化共热解机理",
+    "section": "results",
+    "expectSources": ["10-2021-罗伟-中草药渣与聚丙烯在Ni、Fe、Co和CuAC上共热解碳纳米材料、液体油和热解气的共产与形成机理.pdf"],
+    "note": "热化学真实题 2"
+  },
+  {
+    "query": "不同烘焙碳化程度的中草药残渣与低密度聚乙烯共热解显著改变活化能与产物分布。",
+    "title": "碳化中草药残渣与LDPE共热解动力学",
+    "section": "results",
+    "expectSources": ["11-2022-黄升雄-不同碳化中草药残渣与低密度聚乙烯共热解动力学及产物分布.pdf"],
+    "note": "热化学真实题 3"
+  },
+  {
+    "query": "镍-X/生物炭与 ZSM-5 分子筛协同催化共热解中草药渣与聚丙烯可实现热解产物升级与高附加值芳烃富集。",
+    "title": "双金属生物炭与ZSM-5催化共热解",
+    "section": "results",
+    "expectSources": ["12-2022-罗伟-镍-X生物炭与ZSM-5 (X =铁、钴、铜)催化共热解中草药渣与聚丙烯热解产品升级多样化.pdf"],
+    "note": "热化学真实题 4"
+  },
+  {
+    "query": "在 X-Mo@MgO 催化剂上由生物质和塑料热解气重整可制备功能性碳纳米复合材料。",
+    "title": "生物质与塑料热解气催化重整制备碳纳米管",
+    "section": "results",
+    "expectSources": ["12-2022-董航-在X-Mo@MgO (X = Ni, Fe, Co)催化剂上，生物质和塑料热解气体制备功能碳纳米复合材料气体重整反应及适宜的工艺机理.pdf"],
+    "note": "热化学真实题 5"
+  },
+  {
+    "query": "不同氧浓度下有氧烘焙固化茶树果壳会影响其表面官能团演化、热解动力学及热解油组分分布。",
+    "title": "氧化烘焙茶果壳热解动力学与产物调控",
+    "section": "results",
+    "expectSources": ["13-2022-黄升雄-不同氧浓度下氧化固化茶树壳的性质、动力学及热解产物分布.pdf"],
+    "note": "热化学真实题 6"
+  },
+  {
+    "query": "不同生物炭载体负载镍基催化剂在生物质与塑料共热解中表现出差异化的催化活性与循环稳定性。",
+    "title": "生物炭载体镍基催化剂共热解稳定性",
+    "section": "discussion",
+    "expectSources": ["14-2022-罗伟-不同生物炭载体镍基催化剂在生物质和塑料共解过程中的催化活性和可重复使用性.pdf"],
+    "note": "热化学真实题 7"
+  },
+  {
+    "query": "利用太阳能热能驱动废旧轮胎热解可有效降低外部能耗并回收热解油与炭黑。",
+    "title": "太阳能热解废旧轮胎集成工艺",
+    "section": "introduction",
+    "expectSources": ["1-waste tire pyrolysis using theremal solar energy：an integrated approach.pdf"],
+    "note": "热化学真实题 8"
+  },
+  {
+    "query": "武夷山茶园土壤中五种重金属的化学形态分布特征及其在土壤-茶树系统中的生物有效性评价。",
+    "title": "武夷山茶园土壤重金属化学形态与生物有效性",
+    "section": "results",
+    "expectSources": ["武夷山茶园土壤中五种重金属的化学形态和生物有效性_叶宏萌.pdf"],
+    "note": "茶学真实题 9"
+  },
+  {
+    "query": "外源硒处理能够降低茶树体内活性氧积累并显著缓解重金属镉对茶树的毒害作用。",
+    "title": "硒对茶树镉毒害的缓解作用研究",
+    "section": "results",
+    "expectSources": ["硒对茶树镉毒害的缓解作用研究_张庆.pdf"],
+    "note": "茶学真实题 10"
+  },
+  {
+    "query": "采用超高效液相色谱串联质谱法（UPLC-MS/MS）定量测定茶叶中高氯酸盐残留及其污染分布模式。",
+    "title": "茶叶中高氯酸盐污染模式UPLC-MS/MS定量测定",
+    "section": "results",
+    "expectSources": ["超高效液相色谱和串联质谱法定量测定茶叶中高氯酸盐的污染模式.pdf"],
+    "note": "茶学真实题 11"
+  },
+  {
+    "query": "重金属镉处理显著抑制茶树鲜叶茶多酚、游离氨基酸与咖啡碱等关键营养成分的合成积累。",
+    "title": "重金属镉处理对茶树鲜叶营养成分的影响",
+    "section": "results",
+    "expectSources": ["重金属镉处理对茶树鲜叶营养成分的影响_唐迪.pdf"],
+    "note": "茶学真实题 12"
+  },
+  {
+    "query": "镉离子胁迫破坏茶叶叶绿体超微结构与光合电子传递链，导致茶树叶片光合机构性能下降。",
+    "title": "镉离子对茶叶光合机构及性能的影响",
+    "section": "results",
+    "expectSources": ["镉离子对茶叶光合机构及性能的影响_苏金为.pdf"],
+    "note": "茶学真实题 13"
+  },
+  {
+    "query": "非靶向代谢组学、转录组学和生化分析揭示了茶树鲜叶萎凋过程中大分子水解与品质代谢物的分子调控网络。",
+    "title": "茶树鲜叶萎凋生理与分子调控机制",
+    "section": "introduction",
+    "expectSources": [
+      "2025基于非靶向代谢组学、转录组学和生化分析的茶树枯萎生理和化学的综合研究.pdf",
+      "A comprehensive study of the physiology and chemistry of tea withering based on untargeted metabolomic, transcriptomic, and biochemical analyses.pdf"
+    ],
+    "note": "茶学真实题 14"
+  },
+  {
+    "query": "茯砖茶中含有上千种挥发性成分，烃类、酮类和醇类及冠突散囊菌发花代谢共同塑造其独特菌花香。",
+    "title": "茯砖茶挥发性成分与关键香气活性化合物代谢机制",
+    "section": "results",
+    "expectSources": ["2025茯砖茶的独特特征：挥发性成分、分析方法与关键香气活性化合物的代谢机制.pdf"],
+    "note": "茶学真实题 15"
+  },
+  {
+    "query": "茶树铝吸收与铝耐受机制涉及细胞壁固定、有机酸螯合及液泡区隔化调控。",
+    "title": "茶树铝吸收和铝耐受生理分子机制",
+    "section": "introduction",
+    "expectSources": ["茶树铝吸收和铝耐受研究进展_邱子豪.pdf"],
+    "note": "茶学真实题 16"
+  },
+  {
+    "query": "通过荟萃分析系统评估了生物炭施用对土壤氮循环硝化、反硝化及氮素淋失的影响。",
+    "title": "生物炭对土壤氮循环影响的荟萃分析",
+    "section": "results",
+    "expectSources": ["2018-生物炭如何影响土壤氮循环-一个荟萃分析.pdf"],
+    "note": "烟草/生物炭真实题 17"
+  },
+  {
+    "query": "不同热解温度制备的蒙脱土改性生物炭通过离子交换与表面络合协同脱除水溶液中锌离子。",
+    "title": "蒙脱土改性生物炭去除锌离子机理",
+    "section": "results",
+    "expectSources": ["2019-不同温度下蒙脱土改性生物炭的制备及其脱除锌离子的机理.pdf"],
+    "note": "烟草/生物炭真实题 18"
+  },
+  {
+    "query": "生物炭施用能够显著抑制酸性茶园土壤 N2O 排放并改变土壤反硝化微生物群落结构。",
+    "title": "生物炭抑制酸性茶土N2O排放与微生物群落响应",
+    "section": "results",
+    "expectSources": ["2019-生物炭可抑制N2O排放并改变酸性茶土中的微生物群落.pdf"],
+    "note": "烟草/生物炭真实题 19"
+  },
+  {
+    "query": "生物质成型燃料在全自动烟叶烘烤炉中的应用显著提升了热能利用效率与烘烤成本效益。",
+    "title": "生物质成型燃料在全自动烤烟炉中的应用效益",
+    "section": "results",
+    "expectSources": ["2019-生物质成型燃料在全自动烟化炉中的应用效率和成本效益.pdf"],
+    "note": "烟草真实题 20"
+  },
+  {
+    "query": "田间试验荟萃分析表明生物炭与化肥配施相较于单独施用生物炭具有更稳定的作物增产效应。",
+    "title": "生物炭配施化肥对作物产量影响的田间荟萃分析",
+    "section": "discussion",
+    "expectSources": ["2020-ye-施肥和不施肥对作物产量的影响-使用单独对照的田间研究的荟萃分析.pdf"],
+    "note": "烟草/生物炭真实题 21"
+  },
+  {
+    "query": "在 BaMgAl10O17 基质中掺入 Ga3+ 调控 Cr3+ 晶体场环境可实现紫外-可见激发的宽带近红外发射。",
+    "title": "Ga调控晶体场实现宽带近红外荧光粉发射",
+    "section": "results",
+    "expectSources": ["AOM-BaMgAl10O17-掺入Ga调控晶体场达成宽带近红外发射.pdf"],
+    "note": "荧光粉真实题 22"
+  },
+  {
+    "query": "Cr3+ 掺杂近红外发光材料的能级调控、热猝灭抑制策略及在植物照明与夜视成像中的应用进展。",
+    "title": "铬掺杂近红外发光材料研究进展综述",
+    "section": "introduction",
+    "expectSources": [
+      "Advanced Optical Materials - 2022 - Dang - Rec.pdf",
+      "高培鑫-发光学报.pdf"
+    ],
+    "note": "荧光粉真实题 23"
+  },
+  {
+    "query": "铋离子激活长余辉发光材料的多价态调控、陷阱能级设计及近红外持久发光机制。",
+    "title": "铋激活长余辉荧光粉研究进展",
+    "section": "introduction",
+    "expectSources": [
+      "Advanced Optical Materials - 2022 - Tang - Bis.pdf",
+      "热释光动力学解析及其在长余辉材料研究中的应用.pdf"
+    ],
+    "note": "荧光粉真实题 24"
+  },
+  {
+    "query": "蓝光 LED 激发的高效 MgO:Cr3+,Ni2+ 近红外二区（NIR-II）宽带荧光粉可用于多功能近红外光谱光源。",
+    "title": "MgO:Cr3+,Ni2+近红外二区宽带发光材料",
+    "section": "results",
+    "expectSources": [
+      "A High-efficiency blue-LED-excitable NIR-II-emitting MgO Cr3 , Ni2  phosphor for future broadband light source toward multifunctional NIR spectroscopy applications.pdf",
+      "AOM-BaMgAl10O17-掺入Ga调控晶体场达成宽带近红外发射.pdf"
+    ],
+    "note": "荧光粉/烟花真实题 25"
+  },
+  {
+    "query": "基于 Cr3+-Cr3+ 离子对双发射构建兼具光学测温与测压功能的双功能发光传感材料。",
+    "title": "Cr3+离子对发射双功能荧光温度压力传感器",
+    "section": "results",
+    "expectSources": [
+      "Bifunctional Luminescent Thermometer-Manometer Based on Cr3 –Cr3  Pair Emission.pdf",
+      "高培鑫-发光学报.pdf"
+    ],
+    "note": "荧光粉真实题 26"
+  },
+  {
+    "query": "利用 LLM-105（2,6-二氨基-3,5-二硝基吡嗪-1-氧化物）包覆高氯酸铵构建核壳结构可显著降低撞击感度并提升热分解放热量。",
+    "title": "LLM-105包覆高氯酸铵核壳结构热分解与安全性能",
+    "section": "results",
+    "expectSources": [
+      "2,6-Diamino-3,5-dinitropyrazine-1-oxide coated ammonium perchlorate to build core-shell structure for enhanced safety and thermal decomposition performance.pdf",
+      "含1,1-二氨基-2,2-二硝基乙烯(FOX-7)的钝感微烟推进剂能量参数和燃烧特性_赵凤起 - 副本.pdf"
+    ],
+    "note": "烟花/含能材料真实题 27"
+  },
+  {
+    "query": "硝仿肼（HNF）作为复合固体推进剂绿色氧化剂面临热稳定性、相容性及吸湿性限制。",
+    "title": "绿色氧化剂HNF在复合固体推进剂中的挑战综述",
+    "section": "introduction",
+    "expectSources": [
+      "A Critical Review of Limitations and Challenges in Advancement of HNF as a Green Oxidizer for Composite Solid Propellant Formulations.pdf",
+      "固体推进剂用含能氧化剂的研究进展_王显锋.pdf"
+    ],
+    "note": "烟花/推进剂真实题 28"
+  },
+  {
+    "query": "照明烟火药剂中红光、绿光、黄光特征发射光谱调控与无烟高氮燃料体系研究进展。",
+    "title": "照明烟火药剂发光机理与环保配方综述",
+    "section": "introduction",
+    "expectSources": [
+      "A Review of Illuminating Pyrotechnics.pdf",
+      "高能微烟型烟花发射药及其制备方法.pdf"
+    ],
+    "note": "烟花真实题 29"
+  },
+  {
+    "query": "高氯酸铵基复合推进剂中燃速抑制剂的粒径微纳化与热分解抑制作用机制。",
+    "title": "AP基复合推进剂燃速抑制剂研究进展",
+    "section": "results",
+    "expectSources": [
+      "A Review on the Use of Burning Rate Suppressants in AP-Based Composite Propellants.pdf",
+      "A Review on the Use of Burning Rate Suppressants in AP-Based Composite Propellants (1).pdf"
+    ],
+    "note": "烟花/推进剂真实题 30"
+  }
+]

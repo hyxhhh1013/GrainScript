@@ -1,0 +1,10 @@
+matplotlib
+numpy
+pandas
+scipy
+openpyxl
+graphviz
+ase
+# PyXplore（XRD XPS 分峰 / 非晶拟合）：需较新版本才兼容 numpy 2.x / Python 3.14
+PyXplore
+rdkit

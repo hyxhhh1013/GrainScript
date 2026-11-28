@@ -1,0 +1,49 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-grainscript}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-grainscript_dev_2024}
+      POSTGRES_DB: ${POSTGRES_DB:-grainscript}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - grainscript_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-grainscript} -d ${POSTGRES_DB:-grainscript}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        INSTALL_PLAYWRIGHT: ${INSTALL_PLAYWRIGHT:-false}
+        NEXT_PUBLIC_AGENT_ENABLED: ${NEXT_PUBLIC_AGENT_ENABLED:-1}
+        NEXT_PUBLIC_AGENT_WRITE_ENABLED: ${NEXT_PUBLIC_AGENT_WRITE_ENABLED:-1}
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "${APP_PORT:-3000}:3000"
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-grainscript}:${POSTGRES_PASSWORD:-grainscript_dev_2024}@postgres:5432/${POSTGRES_DB:-grainscript}
+      AGENT_ENABLED: ${AGENT_ENABLED:-1}
+      AGENT_WRITE_ENABLED: ${AGENT_WRITE_ENABLED:-1}
+      AGENT_WRITE_AUTO_FIX: ${AGENT_WRITE_AUTO_FIX:-1}
+      RAG_ARTICLES_DIR: /app/papers
+      GRAINSCRIPT_DATA_ROOT: /app
+      PYTHON_CMD: python3
+    volumes:
+      - ./papers:/app/papers
+      - grainscript_data:/app/data
+
+volumes:
+  grainscript_pgdata:
+  grainscript_data:

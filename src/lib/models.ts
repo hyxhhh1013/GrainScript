@@ -1,0 +1,227 @@
+export interface ModelProvider {
+  name: string;
+  model: string;
+  baseUrl: string;
+  apiKeyEnvVar: string;
+  /** Admin / DB 热加载用的模型名设置键 */
+  modelSettingKey: string;
+  getApiKey: () => string | undefined;
+  enabled: boolean;
+}
+
+const DEFAULT_DEEPSEEK_BASE_URL = "https://api.deepseek.com/chat/completions";
+const DEFAULT_ZHIPU_BASE_URL = "https://open.bigmodel.cn/api/paas/v4/chat/completions";
+
+/**
+ * 将用户填写的 OpenAI-Compatible Base URL 规范化为 `/chat/completions` 完整地址。
+ * 例：`https://api.openai.com/v1` -> `https://api.openai.com/v1/chat/completions`
+ *     `http://localhost:11434/v1/` -> `http://localhost:11434/v1/chat/completions`
+ */
+export function normalizeChatCompletionsUrl(raw: string): string {
+  const trimmed = raw.trim().replace(/\/+$/, "");
+  if (!trimmed) return DEFAULT_DEEPSEEK_BASE_URL;
+  if (trimmed.endsWith("/chat/completions")) return trimmed;
+  return `${trimmed}/chat/completions`;
+}
+
+/** 判断目标端点是否为 DeepSeek 官方 API（用于决定是否附加 DeepSeek 专有 `thinking` 参数） */
+export function isDeepSeekOfficialEndpoint(baseUrl: string): boolean {
+  try {
+    const host = new URL(baseUrl).hostname.toLowerCase();
+    return host === "api.deepseek.com" || host.endsWith(".deepseek.com");
+  } catch {
+    return false;
+  }
+}
+
+/** 运行时解析 provider 对应的 chat/completions URL（支持 OpenAI / OpenRouter / Ollama / vLLM 等兼容端点） */
+export function resolveProviderBaseUrl(provider: ModelProviderKey): string {
+  if (provider === "zhipu") {
+    const custom = process.env.ZHIPU_BASE_URL || process.env.VERIFIER_BASE_URL;
+    return custom?.trim() ? normalizeChatCompletionsUrl(custom) : DEFAULT_ZHIPU_BASE_URL;
+  }
+  if (provider === "vision") {
+    const custom =
+      process.env.VISION_BASE_URL ||
+      process.env.DEEPSEEK_BASE_URL ||
+      process.env.OPENAI_BASE_URL ||
+      process.env.LLM_BASE_URL;
+    return custom?.trim() ? normalizeChatCompletionsUrl(custom) : DEFAULT_DEEPSEEK_BASE_URL;
+  }
+  const custom =
+    process.env.DEEPSEEK_BASE_URL ||
+    process.env.OPENAI_BASE_URL ||
+    process.env.LLM_BASE_URL;
+  return custom?.trim() ? normalizeChatCompletionsUrl(custom) : DEFAULT_DEEPSEEK_BASE_URL;
+}
+
+/** DeepSeek 当前可用模型（chat/reasoner 已退役） */
+export const DEEPSEEK_MODEL_OPTIONS = [
+  "deepseek-v4-flash",
+  "deepseek-v4-pro",
+] as const;
+
+export const ZHIPU_MODEL_OPTIONS = [
+  "glm-4-plus",
+  "glm-4-flash",
+  "glm-4",
+  "glm-4-air",
+] as const;
+
+/** DeepSeek 多模态（图片只走这条，不占用智谱） */
+export const DEEPSEEK_VISION_MODEL_OPTIONS = [
+  "deepseek-v4-flash-vision-exp",
+] as const;
+
+export const MODEL_PROVIDERS = {
+  deepseek: {
+    name: "DeepSeek / Primary LLM",
+    // 2026-07-24 起 deepseek-chat / deepseek-reasoner 已退役，默认 v4-flash；
+    // 支持通过 OPENAI_MODEL / LLM_MODEL 对接任意 OpenAI-Compatible 模型
+    model:
+      process.env.DEEPSEEK_MODEL ||
+      process.env.OPENAI_MODEL ||
+      process.env.LLM_MODEL ||
+      "deepseek-v4-flash",
+    baseUrl: normalizeChatCompletionsUrl(
+      process.env.DEEPSEEK_BASE_URL ||
+        process.env.OPENAI_BASE_URL ||
+        process.env.LLM_BASE_URL ||
+        DEFAULT_DEEPSEEK_BASE_URL,
+    ),
+    apiKeyEnvVar: "DEEPSEEK_API_KEY",
+    modelSettingKey: "DEEPSEEK_MODEL",
+    getApiKey: () =>
+      process.env.DEEPSEEK_API_KEY ||
+      process.env.OPENAI_API_KEY ||
+      process.env.LLM_API_KEY,
+    enabled: true,
+  },
+  zhipu: {
+    name: "智谱AI / Secondary LLM",
+    model:
+      process.env.ZHIPU_MODEL ||
+      process.env.VERIFIER_MODEL ||
+      "glm-4-plus",
+    baseUrl: normalizeChatCompletionsUrl(
+      process.env.ZHIPU_BASE_URL ||
+        process.env.VERIFIER_BASE_URL ||
+        DEFAULT_ZHIPU_BASE_URL,
+    ),
+    apiKeyEnvVar: "ZHIPU_API_KEY",
+    modelSettingKey: "ZHIPU_MODEL",
+    getApiKey: () =>
+      process.env.ZHIPU_API_KEY || process.env.VERIFIER_API_KEY,
+    enabled: !!(process.env.ZHIPU_API_KEY || process.env.VERIFIER_API_KEY),
+  },
+  vision: {
+    name: "Vision LLM",
+    model:
+      process.env.DEEPSEEK_VISION_MODEL ||
+      process.env.VISION_MODEL ||
+      "deepseek-v4-flash-vision-exp",
+    baseUrl: normalizeChatCompletionsUrl(
+      process.env.VISION_BASE_URL ||
+        process.env.DEEPSEEK_BASE_URL ||
+        process.env.OPENAI_BASE_URL ||
+        process.env.LLM_BASE_URL ||
+        DEFAULT_DEEPSEEK_BASE_URL,
+    ),
+    apiKeyEnvVar: "DEEPSEEK_API_KEY",
+    modelSettingKey: "DEEPSEEK_VISION_MODEL",
+    getApiKey: () =>
+      process.env.VISION_API_KEY ||
+      process.env.DEEPSEEK_API_KEY ||
+      process.env.OPENAI_API_KEY ||
+      process.env.LLM_API_KEY,
+    enabled: true,
+  },
+} as const;
+
+export type ModelProviderKey = keyof typeof MODEL_PROVIDERS;
+
+export const ALL_PROVIDERS = Object.entries(MODEL_PROVIDERS).map(([key, config]) => ({
+  key,
+  ...config,
+  enabled: key === "deepseek" || key === "vision" ? true : !!config.getApiKey(),
+}));
+
+export function getModelConfig(provider: ModelProviderKey): ModelProvider {
+  const config = MODEL_PROVIDERS[provider];
+  if (!config) {
+    console.warn(`Unknown provider "${provider}", falling back to DeepSeek`);
+    return MODEL_PROVIDERS.deepseek;
+  }
+  return config;
+}
+
+export function validateProviderKey(provider: ModelProviderKey): string | null {
+  const config = getModelConfig(provider);
+  const key = config.getApiKey();
+  // 只拦明显的占位符；env 未配置 key 不在此报错——key 可能已在 Admin DB 配置，
+  // 实际调用时 getAllKeys 会从 DB 兜底；真正无 key 由 callAI 抛「API Key 未配置」。
+  if (key?.includes("your_")) {
+    return `${config.name} API Key 未正确配置（占位符未替换），请在 .env.local 填写 ${config.apiKeyEnvVar}`;
+  }
+  return null;
+}
+
+// ==================== Agent 角色模型映射 ====================
+// Writer / Verifier / Refiner / Planner 可独立配置使用不同模型提供者
+// 当 Verifier 使用与 Writer 不同的模型时，实现真正的独立验证。
+// 决策卡走智谱，模型名与智谱卡片相同（ZHIPU_MODEL，可自定义，如 GLM-5.3-Flash）。
+// 写作仍走 DeepSeek。
+// 默认值硬编码；Admin 保存 AGENT_ROLE_* 设置后由 loadAgentRoleProviders() 刷新内存缓存，
+// 保持 getAgentProvider 同步——全库有 27+ 处同步调用，不能改成 async。
+
+export type AgentRole = "writer" | "verifier" | "refiner" | "planner";
+
+/** 角色→provider 设置的存储键（值: "deepseek" | "zhipu"） */
+export const AGENT_ROLE_SETTING_KEYS: Record<AgentRole, string> = {
+  writer: "AGENT_ROLE_WRITER",
+  verifier: "AGENT_ROLE_VERIFIER",
+  refiner: "AGENT_ROLE_REFINER",
+  planner: "AGENT_ROLE_PLANNER",
+};
+
+function defaultAgentRoleProviders(): Record<AgentRole, ModelProviderKey> {
+  return {
+    writer: "deepseek",
+    verifier: MODEL_PROVIDERS.zhipu.enabled ? "zhipu" : "deepseek",
+    refiner: "deepseek",
+    planner: MODEL_PROVIDERS.zhipu.enabled ? "zhipu" : "deepseek",
+  };
+}
+
+let agentRoleProviders: Record<AgentRole, ModelProviderKey> = defaultAgentRoleProviders();
+
+/** 从 DB 设置加载角色→provider 映射（应用启动时 + Admin 保存设置后调用） */
+export async function loadAgentRoleProviders(): Promise<void> {
+  try {
+    const { getSetting } = await import("./settings");
+    const next: Record<AgentRole, ModelProviderKey> = { ...agentRoleProviders };
+    for (const role of ["writer", "verifier", "refiner", "planner"] as const) {
+      const v = await getSetting(AGENT_ROLE_SETTING_KEYS[role]);
+      if (v === "deepseek" || v === "zhipu") next[role] = v;
+    }
+    agentRoleProviders = next;
+  } catch {
+    /* DB 读取失败则保持当前映射 */
+  }
+}
+
+export function getAgentProvider(role: AgentRole): ModelProviderKey {
+  return agentRoleProviders[role];
+}
+
+/** 获取某 agent 角色的模型配置，含 key 有效性检查 */
+export function getAgentModelConfig(role: AgentRole): {
+  provider: ModelProviderKey;
+  config: ModelProvider;
+  keyError: string | null;
+} {
+  const provider = getAgentProvider(role);
+  const config = getModelConfig(provider);
+  const keyError = validateProviderKey(provider);
+  return { provider, config, keyError };
+}
