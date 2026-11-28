@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="public/social-preview.png" alt="GrainScript Banner" width="100%" />
+
 # 禾书耕文 (GrainScript)
 
 **开源、证据驱动的科研论文 AI 写作工作台**

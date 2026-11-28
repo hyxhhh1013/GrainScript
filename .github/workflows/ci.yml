@@ -20,4 +20,10 @@ jobs:
           node-version: "20"
           cache: npm
       - run: npm ci --legacy-peer-deps
+      - run: npx prisma generate
       - run: npm run check
+        env:
+          DATABASE_URL: postgresql://grainscript:grainscript@localhost:5432/grainscript
+          JWT_SECRET: ci-test-secret-key-do-not-use-in-prod
+          AGENT_ENABLED: "1"
+          AGENT_WRITE_ENABLED: "1"

@@ -89,7 +89,9 @@ function titleHaystack(title: string, source: string): string {
 function tokenWeight(df: number, n: number): number {
   if (n <= 0) return 1;
   const frac = df / n;
-  if (frac >= COLLECTION_TERM_DF) return 0.1;
+  // 只有至少出现在 2 篇文献中且占比达到阈值时，才视为集合通用词；
+  // 当 n=2 且 df=1 时该词恰恰是唯一区分两篇文献的限定词。
+  if (df >= 2 && frac >= COLLECTION_TERM_DF) return 0.1;
   return Math.log((n + 1) / (df + 1));
 }
 
